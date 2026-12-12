@@ -22,12 +22,18 @@
 }
 .contact-row .c-label {
   font-weight: 700;
-  color: #2980b9;
-  min-width: 80px;
+  color: #1f6391;
+  min-width: 96px;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45rem;
 }
+.contact-row .c-label i { width: 14px; font-size: .85rem; }
+.c-addr { font-style: normal; line-height: 1.6; margin: 0; }
+.contact-row { line-height: 1.6; }
 .contact-row a {
-  color: #2980b9;
+  color: #1f6391;
   text-decoration: none;
   font-weight: 600;
 }
@@ -44,8 +50,9 @@
   top: 0; left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
+  background: #fff;
   display: block;
 }
 @media (max-width: 640px) {
@@ -63,34 +70,38 @@
         <h4>Md Babul Islam</h4>
 
         <div class="contact-row">
-          <span class="c-label">🏛️ Position</span>
-          <span>Ph.D. Researcher, University of Calabria (UNICAL)</span>
+          <span class="c-label"><i class="fas fa-user-tie"></i> Position</span>
+          <span>Research Fellow, ICAR-CNR (Institute for High Performance Computing and Networking, National Research Council of Italy)</span>
         </div>
         <div class="contact-row">
-          <span class="c-label">📍 Italy</span>
-          <span>DIMES, ICT School — Cosenza, Calabria, Italy</span>
+          <span class="c-label"><i class="fas fa-map-marker-alt"></i> Address</span>
+          <address class="c-addr">
+            ICAR-CNR, Via Pietro Bucci 8/C<br>
+            University of Calabria (Unical)<br>
+            87036 Rende (CS), Italy<br>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=ICAR-CNR+Via+Pietro+Bucci+Rende" target="_blank" rel="noopener"><i class="fas fa-directions"></i> Open in Google Maps</a>
+          </address>
         </div>
         <div class="contact-row">
-          <span class="c-label">🌍 Ireland</span>
-          <span>Visiting PhD Scholar, University College Dublin — Dublin 04</span>
-        </div>
-        <div class="contact-row">
-          <span class="c-label">📧 Email</span>
+          <span class="c-label"><i class="fas fa-envelope"></i> Email</span>
           <span>
-            <a href="mailto:babulcseian@gmail.com">babulcseian@gmail.com</a>
-            &nbsp;·&nbsp;
+            <a href="mailto:babulcseian@gmail.com">babulcseian@gmail.com</a><br>
             <a href="mailto:mdbabul.islam@dimes.unical.it">mdbabul.islam@dimes.unical.it</a>
           </span>
         </div>
         <div class="contact-row">
-          <span class="c-label">🔬 Lab</span>
+          <span class="c-label"><i class="fas fa-flask"></i> Lab</span>
           <span><a href="https://icar.cnr.it" target="_blank" rel="noopener">ICAR-CNR, SPEME Lab</a></span>
+        </div>
+        <div class="contact-row">
+          <span class="c-label"><i class="fas fa-globe-europe"></i> Ireland</span>
+          <span>Visiting Ph.D. scholar, University College Dublin (June 2024 to January 2025)</span>
         </div>
       </div>
 
       <div class="contact-photo">
         <img src="{{ site.github.url }}/assets/img/Unical-and-CNR.jpg"
-             alt="University of Calabria and CNR">
+             alt="University of Calabria and CNR" data-zoom>
       </div>
     </div>
   </div>

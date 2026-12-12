@@ -1,116 +1,164 @@
 <!--
   NEWS SECTION
   ============
-  Reads from _data/news.csv — open it in Excel or Google Sheets to add a
-  new item. Add ONE new row at the TOP (newest first), fill in:
+  Reads from _data/news.csv. Add ONE new row at the TOP (newest first):
 
-    date          e.g. "January 2026"
-    headline      short bold title, e.g. "Paper Accepted at PiCom 2026"
-    description   one or two plain sentences — no HTML needed
-    link1_text    label for the first button, e.g. "PiCom 2026"  (optional)
-    link1_url     the URL for that button                        (optional)
-    link2_text    label for a second button, e.g. "Certificate"  (optional)
-    link2_url     the URL for that button                        (optional)
+    date          e.g. "January 2026"  (the year is read from the end of this text)
+    headline      short title, e.g. "Paper Accepted at PiCom 2026"
+    description   one or two plain sentences, no HTML needed
+    location      e.g. "Hakodate, Japan"                          (optional)
+    link1_text    label for the first button, e.g. "PiCom 2026"   (optional)
+    link1_url     web address, or a file in this site such as
+                  publications/Certificate/my-certificate.pdf      (optional)
+    link2_text / link2_url   a second button                       (optional)
+    image         a picture for the card, e.g. /assets/img/paper/conf/DT4TP.jpg  (optional)
+                  Without a picture, the card shows an icon chosen from the headline:
+                  award/champion = trophy, accepted/paper = paper, reviewer = magnifier,
+                  committee/PC member = people, keynote/speaker = microphone, attended = calendar.
 
-  Leave link2_text/link2_url empty if there's only one link.
-  You never type <a>, <b>, or any HTML tag — the template builds it all,
-  so a missing href= or an unclosed tag can no longer happen.
-
-  This section always shows the 5 most recent items, with a single
-  "Show all" button revealing everything else at once — same behavior
-  on the Home page and the dedicated News page.
+  News is grouped by year automatically.
+  Home page: include news.html with limit=5 shows the 5 newest.
+  News page: include news.html without limit shows everything, with year buttons.
 -->
 <style>
-.news-section-head{
-  display:flex;align-items:center;gap:.5rem;
-  font-size:1.2rem;font-weight:900;color:#2c3e50;
-  border-bottom:2px solid #e2e8f0;padding-bottom:.5rem;margin-bottom:1.4rem}
-.news-section-head::before{content:"";display:inline-block;
-  width:4px;height:1.1rem;border-radius:2px;background:#2980b9}
+.news-years{display:flex;flex-wrap:wrap;gap:.45rem;margin:-.4rem 0 1.6rem}
+.news-years a{padding:.38rem .9rem;border-radius:999px;font-size:.85rem;font-weight:700;
+  background:#fff;border:1px solid var(--blue-light);color:var(--blue-dark);text-decoration:none;
+  transition:background .15s,color .15s}
+.news-years a:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.news-years a span{opacity:.65;font-weight:600;margin-left:.25rem}
 
-.news-wrap{display:flex;flex-direction:column;gap:0}
-.news-item{display:flex;flex-direction:row;gap:0;align-items:stretch;
-  animation:newsIn .35s ease both}
-@keyframes newsIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.news-left{display:flex;flex-direction:column;align-items:center;
-  width:42px;flex-shrink:0;padding-top:18px}
-.news-dot{width:14px;height:14px;border-radius:50%;
-  background:#fff;border:3px solid #2980b9;flex-shrink:0;z-index:1;
-  box-shadow:0 0 0 3px #eaf6fd}
-.news-line{flex:1;width:2px;background:#d9e6e3;margin-top:5px;min-height:16px}
-.news-item:last-child .news-line{background:transparent}
+.news-year{position:relative;padding-left:44px;scroll-margin-top:90px}
+.news-year::before{content:"";position:absolute;left:15px;top:6px;bottom:0;width:2px;
+  background:linear-gradient(var(--blue-light),#e3edf5);transform-origin:top;transition:transform 1s ease}
+.js .news-year[data-reveal]::before{transform:scaleY(0)}
+.js .news-year.in::before{transform:scaleY(1)}
+.news-year[data-reveal]{opacity:1;transform:none}
+.news-year-badge{position:relative;display:inline-flex;align-items:center;gap:.5rem;margin:0 0 .9rem -44px;
+  padding:.3rem .85rem .3rem .35rem;border-radius:999px;background:var(--blue-dark);color:#fff;
+  font-weight:800;font-size:.95rem;box-shadow:0 4px 14px rgba(41,128,185,.25)}
+.news-year-badge i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.2);
+  display:grid;place-items:center;font-size:.7rem}
+.news-year-badge small{font-weight:600;font-size:.78rem;color:#e3f0fa}
 
-.news-card{flex:1;margin:10px 0 6px 14px;padding:.85rem 1.05rem;
-  border-radius:12px;background:#fff;border:1px solid #e5efec;
-  box-shadow:0 2px 10px rgba(15,23,42,.045);
-  transition:border-color .15s,box-shadow .15s,transform .15s}
-.news-card:hover{border-color:#aed6f1;box-shadow:0 8px 22px rgba(13,148,136,.1);
-  transform:translateY(-1px)}
-.news-date{font-size:.73rem;font-weight:800;color:#2980b9;
-  text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem}
-.news-headline{font-size:.98rem;font-weight:800;color:#2c3e50;
-  margin:0 0 .28rem;line-height:1.4}
-.news-desc{font-size:.88rem;color:#5d7a94;line-height:1.62;margin:0 0 .55rem}
+.news-item{position:relative;margin:0 0 .85rem}
+.news-item::before{content:"";position:absolute;left:-35px;top:1.15rem;width:12px;height:12px;border-radius:50%;
+  background:#fff;border:3px solid var(--blue);box-shadow:0 0 0 4px var(--page-bg)}
+.news-card{display:grid;grid-template-columns:150px 1fr;gap:1rem;align-items:start;padding:.85rem;border-radius:12px;
+  background:#fff;border:1px solid #e3ecf2;transition:border-color .2s,box-shadow .2s}
+.news-media{width:150px;height:112px;border-radius:10px;overflow:hidden;position:relative;flex-shrink:0}
+.news-media img{width:100%;height:100%;object-fit:contain;background:#fff;border:1px solid #eef2f7;border-radius:10px;transition:transform .35s}
+.news-card:hover .news-media img{transform:scale(1.04)}
+.news-media.photo img{object-fit:cover}
+.news-art{width:100%;height:100%;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;
+  font-size:.72rem;font-weight:800;letter-spacing:.02em}
+.news-art i{font-size:1.9rem;transition:transform .35s}
+.news-card:hover .news-art i{transform:scale(1.12) rotate(-6deg)}
+.art-paper{background:#e8f2f9;color:#1a5276}
+.art-award{background:#fdf3dc;color:#8a5a00}
+.art-review{background:#e4f4f1;color:#0f5f55}
+.art-committee{background:#efecf9;color:#47388a}
+.art-talk{background:#fbe9ec;color:#8f2640}
+.art-event{background:#eef1f4;color:#3f566c}
+.news-body{min-width:0}
+.news-card:hover{border-color:var(--blue-light);box-shadow:0 8px 22px rgba(41,128,185,.10)}
+.news-date{font-size:.75rem;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.15rem}
+.news-headline{font-size:1rem;font-weight:800;color:var(--ink);margin:0 0 .25rem;line-height:1.4}
+.news-desc{font-size:.9rem;color:var(--muted);line-height:1.6;margin:0 0 .55rem}
 .news-btns{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
-.news-btn{display:inline-flex;align-items:center;gap:.3rem;
-  padding:.35rem .68rem;border-radius:999px;font-weight:700;font-size:.8rem;
-  border:1px solid #aed6f1;background:#eaf6fd;color:#21618c;
-  text-decoration:none;transition:all .15s}
-.news-btn:hover{background:#2980b9;color:#fff;border-color:#2980b9;transform:translateY(-1px)}
+.news-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.32rem .7rem;border-radius:999px;
+  font-weight:700;font-size:.8rem;border:1px solid var(--blue-light);background:var(--blue-bg);
+  color:var(--blue-dark);text-decoration:none;transition:background .15s,color .15s}
+.news-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 .news-btn.cert{background:#eef4f9;border-color:#c3d9e8;color:#1a5276}
 .news-btn.cert:hover{background:#1a5276;color:#fff;border-color:#1a5276}
-.news-location{display:inline-flex;align-items:center;gap:.3rem;
-  padding:.32rem .62rem;border-radius:999px;font-weight:700;font-size:.78rem;
-  background:#fff8e6;border:1px solid #fbd98d;color:#8a5a00}
-
-.news-more-wrap{text-align:center;margin:1rem 0 .3rem}
-.news-more-btn{display:inline-flex;align-items:center;gap:.45rem;
-  padding:.55rem 1.3rem;border-radius:999px;font-weight:700;font-size:.88rem;
-  background:#eaf6fd;border:1.5px solid #aed6f1;color:#21618c;
-  cursor:pointer;transition:all .15s}
-.news-more-btn:hover{background:#2980b9;color:#fff;border-color:#2980b9;
-  box-shadow:0 6px 16px rgba(13,148,136,.25);transform:translateY(-1px)}
-.news-more-btn .count{background:rgba(13,148,136,.12);color:#21618c;
-  font-size:.76rem;font-weight:800;padding:.05rem .45rem;border-radius:999px}
-.news-more-btn:hover .count{background:rgba(255,255,255,.25);color:#fff}
-.news-hidden{display:none !important}
-
+.news-location{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .65rem;border-radius:999px;
+  font-weight:700;font-size:.78rem;background:#fff8e6;border:1px solid #fbd98d;color:#8a5a00}
+.news-btn i,.news-location i{font-size:.72rem}
 @media(max-width:640px){
-  .news-left{width:32px}
-  .news-card{font-size:.87rem;padding:.7rem .85rem;margin-left:10px}
+  .news-year{padding-left:32px}
+  .news-year::before{left:10px}
+  .news-year-badge{margin-left:-32px}
+  .news-item::before{left:-27px}
+  .news-card{grid-template-columns:1fr;padding:.75rem}
+  .news-media{width:100%;height:150px}
+  .news-media.is-art{height:44px}
+  .news-art{flex-direction:row;justify-content:flex-start;padding:0 .8rem;gap:.55rem;font-size:.78rem}
+  .news-art i{font-size:1.05rem}
 }
 </style>
 
-<div class="news-section-head">📰 {% if page.title == "Home" %}Latest News{% else %}News{% endif %}</div>
-
-<div class="news-wrap" id="news-list">
-  {% for item in site.data.news %}
-  <div class="news-item{% if forloop.index > 5 %} news-hidden{% endif %}">
-    <div class="news-left"><div class="news-dot"></div><div class="news-line"></div></div>
-    <div class="news-card">
-      <div class="news-date">{{ item.date | strip }}</div>
-      <p class="news-headline">{{ item.headline | strip }}</p>
-      {% assign desc = item.description | strip %}
-      {% if desc != "" %}<p class="news-desc">{{ desc }}</p>{% endif %}
-      <div class="news-btns">
-        {% assign loc = item.location | strip %}
-        {% if loc != "" %}<span class="news-location">📍 {{ loc }}</span>{% endif %}
-        {% assign l1u = item.link1_url | strip %}
-        {% if l1u != "" %}<a class="news-btn" href="{{ l1u }}" target="_blank" rel="noopener">{{ item.link1_text | strip | default: "Link" }}</a>{% endif %}
-        {% assign l2u = item.link2_url | strip %}
-        {% if l2u != "" %}<a class="news-btn cert" href="{{ l2u }}" target="_blank" rel="noopener">{{ item.link2_text | strip | default: "Link" }}</a>{% endif %}
-      </div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
-
-{% assign news_total = site.data.news | size %}
-{% if news_total > 5 %}
-<div class="news-more-wrap">
-  <button class="news-more-btn" type="button"
-    onclick="document.querySelectorAll('#news-list .news-item.news-hidden').forEach(function(el){el.classList.remove('news-hidden')});this.style.display='none'">
-    Show all news <span class="count">{{ news_total }}</span>
-  </button>
-</div>
+{% if include.limit %}
+  {% assign news_items = site.data.news | slice: 0, include.limit %}
+{% else %}
+  {% assign news_items = site.data.news %}
 {% endif %}
+
+{% comment %} Count items per year (for badges and year buttons) {% endcomment %}
+{% assign years_raw = "" %}
+{% for item in site.data.news %}
+  {% assign y = item.date | strip | split: " " | last %}
+  {% assign years_raw = years_raw | append: y | append: "," %}
+{% endfor %}
+{% assign all_years = years_raw | split: "," %}
+{% assign year_list = all_years | uniq %}
+
+{% unless include.limit %}
+<nav class="news-years" aria-label="Jump to year" data-reveal>
+  {% for y in year_list %}
+    {% assign n = 0 %}{% for x in all_years %}{% if x == y %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}
+    <a href="#news-{{ y }}">{{ y }}<span>{{ n }}</span></a>
+  {% endfor %}
+</nav>
+{% endunless %}
+
+<div class="news-wrap">
+{% assign current = "" %}
+{% for item in news_items %}
+  {% assign y = item.date | strip | split: " " | last %}
+  {% if y != current %}
+    {% unless forloop.first %}</div></div>{% endunless %}
+    {% assign current = y %}
+    {% assign n = 0 %}{% for x in all_years %}{% if x == y %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}
+    <div class="news-year" id="news-{{ y }}" data-reveal>
+      <div class="news-year-badge"><i class="fas fa-calendar-alt"></i>{{ y }}{% unless include.limit %} <small>{{ n }} {% if n == 1 %}update{% else %}updates{% endif %}</small>{% endunless %}</div>
+      <div data-stagger>
+  {% endif %}
+
+  {% assign desc = item.description | strip %}
+  {% assign loc = item.location | strip %}
+  {% assign l1u = item.link1_url | strip %}
+  {% assign l2u = item.link2_url | strip %}
+  {% unless l1u == "" or l1u contains "://" %}{% assign c = l1u | slice: 0 %}{% if c != "/" %}{% assign l1u = l1u | prepend: "/" %}{% endif %}{% assign l1u = l1u | prepend: site.github.url %}{% endunless %}
+  {% unless l2u == "" or l2u contains "://" %}{% assign c = l2u | slice: 0 %}{% if c != "/" %}{% assign l2u = l2u | prepend: "/" %}{% endif %}{% assign l2u = l2u | prepend: site.github.url %}{% endunless %}
+        {% assign img = item.image | strip %}
+        {% assign hl = item.headline | downcase %}
+        {% if hl contains "award" or hl contains "champion" %}{% assign art = "award" %}{% assign aico = "fas fa-trophy" %}{% assign alab = "Award" %}
+        {% elsif hl contains "keynote" or hl contains "speaker" %}{% assign art = "talk" %}{% assign aico = "fas fa-microphone-alt" %}{% assign alab = "Talk" %}
+        {% elsif hl contains "review" %}{% assign art = "review" %}{% assign aico = "fas fa-search" %}{% assign alab = "Reviewer" %}
+        {% elsif hl contains "committee" or hl contains "pc member" or hl contains "member" %}{% assign art = "committee" %}{% assign aico = "fas fa-users" %}{% assign alab = "Committee" %}
+        {% elsif hl contains "attended" %}{% assign art = "event" %}{% assign aico = "far fa-calendar-check" %}{% assign alab = "Event" %}
+        {% else %}{% assign art = "paper" %}{% assign aico = "far fa-file-alt" %}{% assign alab = "Paper" %}{% endif %}
+        <div class="news-item" data-reveal>
+          <div class="news-card">
+            <div class="news-media{% if img contains 'Md-Babul' %} photo{% endif %}{% if img == "" %} is-art{% endif %}">
+              {% if img != "" %}<img src="{{ img | prepend: site.github.url }}" alt="{{ item.headline | strip | escape }}" data-zoom data-caption="{{ item.headline | strip | escape }}" loading="lazy">
+              {% else %}<div class="news-art art-{{ art }}" aria-hidden="true"><i class="{{ aico }}"></i>{{ alab }}</div>{% endif %}
+            </div>
+            <div class="news-body">
+            <div class="news-date">{{ item.date | strip }}</div>
+            <p class="news-headline">{{ item.headline | strip }}</p>
+            {% if desc != "" %}<p class="news-desc">{{ desc }}</p>{% endif %}
+            {% if loc != "" or l1u != "" or l2u != "" %}
+            <div class="news-btns">
+              {% if loc != "" %}<span class="news-location"><i class="fas fa-map-marker-alt"></i>{{ loc }}</span>{% endif %}
+              {% if l1u != "" %}<a class="news-btn" href="{{ l1u }}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i>{{ item.link1_text | strip | default: "Link" }}</a>{% endif %}
+              {% if l2u != "" %}<a class="news-btn cert" href="{{ l2u }}" target="_blank" rel="noopener"><i class="fas fa-award"></i>{{ item.link2_text | strip | default: "Link" }}</a>{% endif %}
+            </div>
+            {% endif %}
+            </div>
+          </div>
+        </div>
+  {% if forloop.last %}</div></div>{% endif %}
+{% endfor %}
+</div>

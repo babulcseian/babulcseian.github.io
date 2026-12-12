@@ -55,7 +55,7 @@ layout: default
 .hero-bio{}
 .hero-name{font-size:1.9rem;font-weight:900;color:#2c3e50;margin:0 0 .15rem;line-height:1.2}
 .hero-role{font-size:1rem;color:var(--blue);font-weight:700;margin-bottom:.9rem}
-.hero-bio p{font-size:.97rem;color:#34495e;line-height:1.7;margin:.5rem 0;text-align:justify}
+.hero-bio p{font-size:.97rem;color:#34495e;line-height:1.75;margin:.6rem 0}
 .hero-bio a{color:var(--blue);font-weight:600;text-decoration:none;border-bottom:1px solid var(--blue-light)}
 .hero-bio a:hover{color:#21618c}
 
@@ -77,6 +77,33 @@ layout: default
   border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0}
 .ticker-dot{width:8px;height:8px;border-radius:50%;
   background:var(--blue);animation:pulse 1.8s infinite}
+.ticker-text{color:#2c3e50;font-weight:600}
+.proj-link i{font-size:.8rem}
+.hero-social a{position:relative;overflow:hidden}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+
+/* Research keywords, grouped */
+.kw-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.1rem 0 1.2rem;
+  padding:1rem 0;border-top:1px solid #e3ecf2;border-bottom:1px solid #e3ecf2}
+.kw h3{font-size:.86rem;font-weight:800;color:#1a5276;margin:0 0 .45rem;display:flex;align-items:center;gap:.45rem}
+.kw h3 i{color:var(--blue);font-size:.85rem;width:16px}
+.kw ul{list-style:none;margin:0;padding:0}
+.kw li{font-size:.88rem;color:#34495e;padding:.18rem 0 .18rem 1.4rem;position:relative}
+.kw li::before{content:"";position:absolute;left:.45rem;top:.72rem;width:5px;height:5px;border-radius:50%;background:#aed6f1}
+@media(max-width:640px){.kw-groups{grid-template-columns:1fr;gap:.8rem}}
+
+/* Current research */
+.current{margin:1.2rem 0 1rem;padding:1.2rem 1.3rem;border-radius:14px;background:#fff;border:1px solid #d6e6f2}
+.cur-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.35rem}
+.cur-label{font-size:.82rem;font-weight:800;color:#1a5276}
+.cur-status{display:inline-flex;align-items:center;gap:.4rem;font-size:.76rem;font-weight:700;color:#1e7a46;
+  background:#e8f6ee;padding:.2rem .6rem;border-radius:999px}
+.cur-dot{width:7px;height:7px;border-radius:50%;background:#22a05a;animation:pulse 1.8s infinite}
+.current .cur-title{font-size:1.12rem;font-weight:800;color:#2c3e50;margin:0 0 .5rem}
+.current p{font-size:.94rem;margin:0 0 .7rem}
+.cur-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.cur-list li{display:grid;grid-template-columns:28px 1fr;gap:.55rem;align-items:start;font-size:.9rem;color:#34495e;line-height:1.55}
+.cur-list i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#eaf6fd;color:#1f6391;font-size:.8rem;margin-top:.05rem}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
 
 /* Project quick links */
@@ -103,23 +130,33 @@ layout: default
 .memories-title{font-size:1rem;font-weight:800;color:#2c3e50;margin-bottom:.9rem;
   display:flex;align-items:center;gap:.4rem}
 .memories-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:10px;
+  position:relative;overflow:hidden;padding:4px 0;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);
+          mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);
 }
+.memories-grid{display:flex;flex-direction:column;gap:14px}
+.mem-track{display:flex;gap:14px;width:max-content;animation:memScroll var(--mem-speed,45s) linear infinite}
+.mem-track.reverse{animation-direction:reverse}
+.memories-grid:hover .mem-track,.memories-grid:focus-within .mem-track,.memories-grid.paused .mem-track{animation-play-state:paused}
+@keyframes memScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .mem-tile{
-  border-radius:12px;overflow:hidden;
-  position:relative;
-  height:180px;background:#eaf6fd;
+  border-radius:14px;overflow:hidden;
+  position:relative;flex:0 0 auto;
+  height:200px;background:#eaf6fd;
 }
-.mem-tile.mem-wide{grid-column:span 2;height:200px}
+.mem-pause{font:inherit;font-size:.82rem;font-weight:700;color:#1a5276;background:#fff;border:1px solid #d6e6f2;
+  border-radius:999px;padding:.32rem .8rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+.mem-pause:hover{border-color:#2980b9}
+@media(prefers-reduced-motion:reduce){
+  .memories-grid{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  .mem-track{animation:none}
+  .mem-pause{display:none}
+}
 .mem-tile img{
-  position:absolute;top:0;left:0;
-  width:100%;height:100%;
-  object-fit:cover;object-position:center top;
-  display:block;transition:transform .35s;
+  display:block;height:100%;width:auto;max-width:none;
+  transition:transform .35s;
 }
-.mem-tile:hover img{transform:scale(1.04)}
+.mem-tile:hover img{transform:scale(1.06)}
 .mem-tile::after{
   content:"";position:absolute;inset:0;
   background:linear-gradient(to top,rgba(15,23,42,.78) 0%,rgba(15,23,42,.25) 42%,transparent 68%);
@@ -131,7 +168,7 @@ layout: default
   z-index:2;padding:.55rem .7rem .5rem;
   text-align:left;
   color:#fff;font-weight:700;font-size:.78rem;line-height:1.3;
-  text-shadow:0 1px 4px rgba(0,0,0,.5);
+  background:rgba(12,28,44,.78);
 }
 
 /* ── Responsive ── */
@@ -139,13 +176,15 @@ layout: default
   .hero{grid-template-columns:1fr;gap:1.5rem}
   .hero-photo-card{height:auto;position:static}
   .hero-photo-wrap{flex-direction:column;align-items:center;gap:1rem}
-  .hero-social{max-width:280px}
+  .hero-social{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+  .hero-social a{font-size:.8rem;padding:.45rem .55rem}
+  .hero-social a .soc-icon{width:28px;height:28px;font-size:.9rem}
   .hero-photo{width:100px;height:100px}
   .hero-name{font-size:1.4rem}
-  .memories-grid{grid-template-columns:repeat(2,1fr)}
-  .mem-tile{height:130px}
-  .mem-tile.mem-wide{grid-column:span 2;height:140px}
-  .mem-tile img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+  .hero-bio p{text-align:left}
+  .mem-tile{height:140px}
+  .memories-grid,.mem-track{gap:10px}
+  .mem-caption{font-size:.66rem;padding:.3rem .5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 </style>
 
@@ -155,7 +194,7 @@ layout: default
   <!-- Left column: photo + social links, in a card that stretches to
        match the bio column's height automatically — add or remove
        text on the right and this card resizes with it. -->
-  <div class="hero-photo-card">
+  <div class="hero-photo-card" data-reveal>
   <div class="hero-photo-wrap">
     <!--
       PROFILE PHOTO: change the src below to your photo filename.
@@ -188,153 +227,72 @@ layout: default
        pushing the footer below to the bottom — this is what makes
        the card automatically match the bio column's length. -->
   <div class="hero-card-spacer"></div>
-  <div class="hero-card-footer">📍 Rende, Cosenza, Italy</div>
+  <div class="hero-card-footer"><i class="fas fa-map-marker-alt"></i> Rende, Cosenza, Italy</div>
   </div>
 
   <!-- Right column: bio -->
-  <div class="hero-bio">
+  <div class="hero-bio" data-reveal>
     <h1 class="hero-name">About Babul</h1>
     <div class="hero-role">Research Fellow · ICAR-CNR</div>
 
-
-<p align="justify"> A research enthusiast who completed his Ph.D. with a fully funded scholarship at the School of ICT,
+    <p>A research enthusiast who completed his Ph.D. with a fully funded scholarship at the School of ICT,
       <a href="https://dottorato.dimes.unical.it/students/md-babul-islam">University of Calabria (Italy)</a>,
       and <a href="https://www.ucd.ie/">University College Dublin (Ireland)</a>.
       He holds an M.Sc. in Information Engineering from Huzhou University, China, and a B.Sc. in Computer Science
-      and Engineering from City University, Bangladesh.
-  He has experience in both academia and industry, having worked as a lecturer and later as a data scientist in China, with research at the core of his interests.
-  <!-- 
-  pursuing a Doctor of Philosophy (Ph.D.) with a fully-funded 
-  scholarship at the <a class="other" href='https://dottorato.dimes.unical.it/students/md-babul-islam'>School of ICT, 
-  University of Calabria</a> (Cosenza, Italy) 
-and <a class="other" href='https://www.ucd.ie/'>University of College Dublin (UCD), Ireland</a>. 
-Mr. Babul completed his M.Sc. in Information Engineering at 👨‍🎓 Huzhou University, China, 
-and his B.Sc. in Computer Science and Engineering at 👨‍🎓City University, Bangladesh. -->
-  
-<!-- Mr. Babul gained valuable experience as a lecturer at the Micro Institute of Technology (2018–2019) 
-and later worked as a data scientist at Zhejiang Seating Technology in China for more than two years.
-He has always dedicated himself to both academia and industry, with research at the core of his interests.  -->
+      and Engineering from City University, Bangladesh. He has experience in both academia and industry, having worked
+      as a lecturer and later as a data scientist in China, with research at the core of his interests.</p>
 
-His constant passion for learning and sharing knowledge helps him maintain a strong technical background, 
-and he always enjoys immersing himself in new ideas and innovations. In the broad area of research interest is in the domains of
-<strong>TinyML</strong>, <strong>Applied DL</strong> <strong>Edge AI</strong>, <strong>Digital Twins</strong>, <strong>Smart Buildings</strong>,
-  and <strong>Smart Agriculture</strong>.</p>
+    <p>His constant passion for learning and sharing knowledge keeps his technical background strong, and he enjoys
+      immersing himself in new ideas and innovations. His broad research interests are <strong>TinyML</strong>,
+      <strong>applied deep learning</strong>, <strong>edge AI</strong>, <strong>digital twins</strong>,
+      <strong>smart buildings</strong> and <strong>smart agriculture</strong>.</p>
 
-    <div class="interest-tags">
-      <span class="i-tag">TinyAI</span>
-      <span class="i-tag">Time Series</span>
-      <span class="i-tag">IoT Energy Efficiency</span>
-      <span class="i-tag">Temporal Convolutional Networks</span>
-      <span class="i-tag">Customized Transformer</span>
-      <span class="i-tag">Privacy Concern</span>
-      <span class="i-tag">Tiny Federated Learning</span>
+    <div class="kw-groups">
+      <div class="kw">
+        <h3><i class="fas fa-microchip"></i> Tiny and edge AI</h3>
+        <ul><li>TinyAI and TinyML</li><li>Tiny federated learning</li><li>Privacy-preserving learning</li></ul>
+      </div>
+      <div class="kw">
+        <h3><i class="fas fa-project-diagram"></i> Models</h3>
+        <ul><li>Time-series forecasting</li><li>Temporal convolutional networks</li><li>Customized transformers</li></ul>
+      </div>
+      <div class="kw">
+        <h3><i class="fas fa-building"></i> Applications</h3>
+        <ul><li>IoT energy efficiency</li><li>Smart buildings and digital twins</li><li>Smart agriculture</li></ul>
+      </div>
     </div>
 
-<!-- In the broad area of research interest is in the domains of <strong>Tiny Machine Learning (TinyML)</strong>, <strong>Applied Deep Learning</strong>,
-<strong>IoT Energy Efficiency</strong>, <strong>Temporal Convolutional Network</strong>, <strong>Transformer</strong>, <strong>Bioinformatics</strong>, 
-and <strong> IoT Healthcare</strong>. -->
-<!-- <br> -->
-  
+    <p>In his Ph.D., he worked on two real-world projects. The first, based in Italy, focused on smart building occupancy
+      and indoor temperature prediction, including multi-step forecasting with Tiny AI models under resource constraints,
+      using a real-time HVAC dataset from AEI Energia and the ICAR-CNR Smart Laboratory
+      (<a href="https://github.com/babulcseian/babulcseian.github.io/blob/main/PhD%20Dataset/readme.md">dataset, code and papers</a>).
+      The second, the ISMON project at University College Dublin, Ireland, involved soil moisture forecasting for smart
+      agriculture with Tiny AI models (<a href="https://babulcseian.github.io/soil_sensors_data/">dataset and project description</a>).
+      His Ph.D. tutors were <a href="https://www.icar.cnr.it/persone/guerrieri/">Dr. Antonio Guerrieri</a>, Raffaele Gravina,
+      <a href="https://people.ucd.ie/declan.delaney">Declan Delaney</a> and Giancarlo Fortino.</p>
 
-<p align="justify"> In his PhD, he worked on two real-world projects. The first, based in Italy, focused on smart building occupancy and indoor temperature prediction, 
-including multi-step forecasting with Tiny AI models under resource constraints. 
-The second, in Ireland, involved soil moisture forecasting for smart agriculture using Tiny AI models.
-Both projects rely on diverse real datasets. In particular, he worked with a real-time smart building HVAC dataset from AEI Energia and the ICAR CNR Smart Laboratory. 
-For more details about the Smart Building project, you may visit the project details: <a href="https://github.com/babulcseian/babulcseian.github.io/blob/main/PhD%20Dataset/readme.md" 
-   style="color: #333333; /* Dark gray text */
-          background-color: #f0f0f0; /* Light gray background */
-          padding: 3px 6px; 
-          border-radius: 6px; 
-          text-decoration: none; 
-          font-size: 14px; 
-          font-weight: bold; 
-          display: inline-block; 
-          transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;"
-   onmouseover="this.style.transform='translateX(5px)'; this.style.backgroundColor='#e0e0e0'; this.style.color='#000000';"
-   onmouseout="this.style.transform='translateX(0)'; this.style.backgroundColor='#f0f0f0'; this.style.color='#333333';"> Dataset, Code, and Papers</a>. Secondly, he also worked on the ISMON Project at University College Dublin (UCD), Ireland, which involves Smart Agriculture Systems. 
-You could visit the link below for more details of the project: <a href="https://babulcseian.github.io/soil_sensors_data/" 
-   style="color: #333333; /* Dark gray text */
-          background-color: #f0f0f0; /* Light gray background */
-          padding: 3px 6px; 
-          border-radius: 6px; 
-          text-decoration: none; 
-          font-size: 14px; 
-          font-weight: bold; 
-          display: inline-block; 
-          transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;"
-   onmouseover="this.style.transform='translateX(5px)'; this.style.backgroundColor='#e0e0e0'; this.style.color='#000000';"
-   onmouseout="this.style.transform='translateX(0)'; this.style.backgroundColor='#f0f0f0'; this.style.color='#333333';">
-Dataset and Project Description</a>. During his Ph.D., his tutors were: <a class="other" href='https://www.icar.cnr.it/persone/guerrieri/'> Dr. Antonio Guerrieri</a>,
-Raffaele Gravina, <a class="other" href='https://people.ucd.ie/declan.delaney'> Declan Delaney</a> and Giancarlo Fortino.</p>
-
-<p align="justify">
-  <strong style="font-size:16px;">
-    🎓 PhD Thesis Title: <span style="color:#0077b6;">
-    "AI Driven Predictive Approaches in Smart Environments: From Smart Buildings to Smart Agriculture"
-    </span>
-  </strong>
-</p>
-    <!-- <marquee behavior="scroll" direction="left" scrollamount="8">
-  Current Project 📽: Tiny Federated Learning in Smart Buildings 🏢 </marquee> -->
-
-  
-  <!--     <p align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=25&pause=1000&color=00C2CB&center=true&vCenter=true&width=950&lines=PhD+Research+Project;AI+Driven+Predictive+Approaches+in+Smart+Environment;From+Smart+Buildings+%F0%9F%8F%A2+to+Smart+Agriculture+%F0%9F%8C%B1" alt="Typing SVG" />
-</p>
- -->
-
-<!-- I am working on ML techniques for IoT, Smart Cities/ Smart Buildings/Smart Healthcare with the aim of providing 
-    the community with new instruments for optimizing energy consumption in IoT Systems.</p> -->
-    
-<!-- My future dream project: <a class="other" href='https://babulcseian.github.io/lab'>Applied Bahari Big Data Research House</a> -->
-
-
-    <!-- <p>He gained valuable experience as a lecturer at the Micro Institute of Technology (2018–2019) and later
-      as a data scientist at Zhejiang Seating Technology in China. 
-      
-      His research sits at the intersection of
-      <strong>TinyML</strong>, <strong>Edge AI</strong>, <strong>Digital Twins</strong>, <strong>Smart Buildings</strong>,
-      and <strong>Smart Agriculture</strong>.</p> -->
-
-    <!-- <div class="interest-tags">
-      <span class="i-tag">🧠 TinyML</span>
-      <span class="i-tag">🤖 Applied Deep Learning</span>
-      <span class="i-tag">⚡ IoT Energy Efficiency</span>
-      <span class="i-tag">🏢 Smart Buildings</span>
-      <span class="i-tag">🌱 Smart Agriculture</span>
-      <span class="i-tag">🏥 AI Healthcare</span>
-      <span class="i-tag">🔗 Federated Learning</span>
-    </div> 
-    -->
-
-    <!-- <div class="thesis-box">
-      <div class="t-label">PhD Thesis</div>
-      <div class="t-title">"AI Driven Predictive Approaches in Smart Environment:
-        From Smart Buildings to Smart Agriculture"</div>
-    </div> -->
-
-    <div class="ticker">
-      <span class="ticker-dot"></span>
-      <strong>Current Project:</strong> <marquee behavior="scroll" direction="left" scrollamount="8"> Tiny Federated Learning in Smart Buildings </marquee>
+    <div class="current">
+      <div class="cur-head">
+        <span class="cur-label">Current research</span>
+        <span class="cur-status"><span class="cur-dot"></span>Ongoing at ICAR-CNR</span>
+      </div>
+      <h3 class="cur-title">Tiny Federated Learning for Smart Buildings</h3>
+      <p>He is developing tiny federated learning methods for smart buildings. Small deep learning models are trained
+        directly on low-power IoT devices in each room or building, and only model updates are shared and combined,
+        never the raw sensor data. This keeps occupants' data private, cuts network traffic and energy use, and lets
+        each model adapt to its own space.</p>
+      <ul class="cur-list">
+        <li><i class="fas fa-thermometer-half"></i><span>Forecasting indoor temperature and occupancy with lightweight models (temporal convolutional networks, transformers) that run on microcontrollers.</span></li>
+        <li><i class="fas fa-network-wired"></i><span>Federated training across rooms and buildings, with pruning and quantization to reduce memory and communication.</span></li>
+        <li><i class="fas fa-user-shield"></i><span>Privacy-preserving learning on real HVAC and sensor data from AEI Energia and the ICAR-CNR smart lab.</span></li>
+        <li><i class="fas fa-route"></i><span>Next steps: human activity recognition and TinyLLMs for smarter HVAC control.</span></li>
+      </ul>
     </div>
-
-    <!-- <p style="font-size:.9rem;color:#5d7a94;margin:.4rem 0 .3rem">
-      Supervisors:
-      <a href="https://www.icar.cnr.it/persone/guerrieri/">Dr. Antonio Guerrieri</a>,
-      Raffaele Gravina,
-      <a href="https://people.ucd.ie/declan.delaney">Declan Delaney</a>,
-      Giancarlo Fortino
-    </p>
-    <p style="font-size:.9rem;color:#5d7a94;margin:.3rem 0">
-      Future dream: <a href="https://babulcseian.github.io/lab">Applied Bahari Big Data Research House</a>
-    </p> -->
 
     <div class="proj-links">
-      <a class="proj-link" href="https://github.com/babulcseian/babulcseian.github.io/blob/main/PhD%20Dataset/readme.md"
-         target="_blank"> Dataset &amp; Code</a>
-      <a class="proj-link" href="https://babulcseian.github.io/soil_sensors_data/"
-         target="_blank"> Soil Sensors Project</a>
-      <a class="proj-link" href="{{ site.github.url }}/publications">📄 Publications</a>
+      <a class="proj-link" href="https://github.com/babulcseian/babulcseian.github.io/blob/main/PhD%20Dataset/readme.md" target="_blank" rel="noopener"><i class="fas fa-database"></i> Dataset &amp; Code</a>
+      <a class="proj-link" href="https://babulcseian.github.io/soil_sensors_data/" target="_blank" rel="noopener"><i class="fas fa-seedling"></i> Soil Sensors Project</a>
+      <a class="proj-link" href="{{ site.github.url }}/publications"><i class="fas fa-book-open"></i> Publications</a>
     </div>
   </div>
 </div><!-- /hero -->
@@ -352,7 +310,8 @@ Raffaele Gravina, <a class="other" href='https://people.ucd.ie/declan.delaney'> 
 {% include projects.html %}
 
 <!-- ── LATEST NEWS ── -->
-{% include news.html %}
+<div class="sec-head" data-reveal><h2><span class="ico"><i class="fas fa-bullhorn"></i></span>Latest News</h2><a class="more-link" href="{{ site.github.url }}/news">All news <i class="fas fa-chevron-right" style="font-size:.7em"></i></a></div>
+{% include news.html limit=5 %}
 
 <!-- ── MEMORIES ────────────────────────────────────
   HOW TO UPDATE PHOTOS:
@@ -362,57 +321,59 @@ Raffaele Gravina, <a class="other" href='https://people.ucd.ie/declan.delaney'> 
   3. Set alt="" to describe the photo for accessibility
   4. Set the text inside <span class="mem-caption"> — this is the
      caption always shown as a small bar at the bottom of the photo
-  The grid auto-adjusts to any number of tiles.
+  The photos scroll slowly in a loop (they pause when the mouse is over them).
+  Any number of tiles works.
 ──────────────────────────────────────────────────── -->
 <div class="memories-section">
-  <div class="memories-title"> Some Memories</div>
-  <div class="memories-grid">
+  <div class="sec-head" data-reveal><h2><span class="ico"><i class="fas fa-camera"></i></span>Some Memories</h2>
+    <button type="button" class="mem-pause" aria-pressed="false"><i class="fas fa-pause"></i> <span>Pause</span></button></div>
+  <div class="memories-grid" data-marquee data-rows="2" data-gallery data-reveal>
 
     <div class="mem-tile mem-wide">
       <img src="{{ site.github.url }}/assets/img/Md-Babul-Islalam-Group.jpg"
-           alt="Group photo" loading="lazy"
+           alt="Group photo"
            onerror="this.parentElement.style.display='none'">
       <span class="mem-caption"> Master's Graduation Group Captured at Huzhou University, China</span>
     </div>
 
     <div class="mem-tile">
       <img src="{{ site.github.url }}/assets/img/Md-Babul-Con.jpg"
-           alt="Conference" loading="lazy"
+           alt="Conference"
            onerror="this.parentElement.style.display='none'">
       <span class="mem-caption"> Master's Graduation at Huzhou University, China</span>
     </div>
 
     <div class="mem-tile">
       <img src="{{ site.github.url }}/assets/img/ISLAM-MD-BABUL.jpg"
-           alt="Graduation" loading="lazy"
+           alt="Graduation"
            onerror="this.parentElement.style.display='none'">
       <span class="mem-caption">Graduation Day</span>
     </div>
 
     <!-- <div class="mem-tile mem-wide">
       <img src="{{ site.github.url }}/assets/img/Unical-and-CNR.jpg"
-           alt="UNICAL and CNR" loading="lazy"
+           alt="UNICAL and CNR"
            onerror="this.parentElement.style.display='none'">
       <span class="mem-caption">University of Calabria &amp; ICAR-CNR</span>
     </div> -->
 
     <div class="mem-tile">
       <img src="{{ site.github.url }}/assets/img/Md-Babul-Islam-with-Prof.jpg"
-           alt="With Professor" loading="lazy"
+           alt="With Professor"
            onerror="this.parentElement.style.display='none'">
       <span class="mem-caption">With My PhD Tutors at Unical</span>
     </div>
 
     <div class="mem-tile">
       <img src="{{ site.github.url }}/assets/img/Md-Babul-Islam-Lab.jpg"
-           alt="Lab" loading="lazy"
+           alt="Lab"
            onerror="this.parentElement.style.display='none'">
-      <span class="mem-caption"> Speme Guys at EWSN Conference</span>
+      <span class="mem-caption">SPEME Lab at EWSN Conference</span>
     </div>
 
     <!-- <div class="mem-tile">
       <img src="{{ site.github.url }}/assets/img/Babul-Mosabber.jpg"
-           alt="With colleague" loading="lazy"
+           alt="With colleague"
            onerror="this.parentElement.style.display='none'">
       <span class="mem-caption">With a Colleague</span>
     </div> -->

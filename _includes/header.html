@@ -35,7 +35,7 @@
 .site-nav-links a:hover{background-color:#3498db;color:#fff;transform:translateY(-2px)}
 .site-nav-links a.active{background-color:#2980b9;color:#fff}
 .site-nav-links a.nav-cv{
-  color:#2980b9;font-weight:700;
+  color:#1f6391;font-weight:700;
   border:1.5px solid #aed6f1;
 }
 .site-nav-links a.nav-cv:hover{background-color:#3498db;border-color:#3498db;color:#fff}
@@ -74,7 +74,7 @@
       <span></span><span></span><span></span>
     </button>
 
-    <div class="site-nav-links" id="nav-menu" role="menubar">
+    <div class="site-nav-links" id="nav-menu" >
       {% for item in site.data.settings.menu %}
         {% if item.name == "CV" %}
           <a class="nav-cv" href="{{ site.github.url }}/publications/Md_Babul_Islam_CV_2023.pdf"
@@ -96,15 +96,3 @@
   </nav>
 </div>
 
-<script>
-(function(){
-  var el = document.getElementById('site-nav-outer');
-  if(!el) return;
-  function onScroll(){
-    if(window.scrollY > 8){ el.classList.add('scrolled'); }
-    else { el.classList.remove('scrolled'); }
-  }
-  window.addEventListener('scroll', onScroll, {passive:true});
-  onScroll();
-})();
-</script>

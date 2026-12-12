@@ -1,0 +1,86 @@
+{% comment %}
+  One publication card. Called from publications.html with:
+  item (CSV row), label (e.g. "J10" or ""), uid (unique number)
+{% endcomment %}
+{% assign p = include.item %}
+{% assign type = p.type | strip %}
+{% assign venue = p.venue | strip %}
+{% assign status = p.status | strip %}
+{% assign doi = p.doi | strip %}
+{% assign paper = p.paper | strip %}
+{% assign code = p.code | strip %}
+{% assign dataset = p.dataset | strip %}
+{% assign slides = p.slides | strip %}
+{% assign videos = p.videos | strip %}
+{% assign fig = p.figure | strip %}
+{% if paper == doi %}{% assign paper = "" %}{% endif %}
+{% if code == paper or code == doi %}{% assign code = "" %}{% endif %}
+{% if dataset == paper or dataset == doi %}{% assign dataset = "" %}{% endif %}
+{% if slides == paper or slides == doi %}{% assign slides = "" %}{% endif %}
+{% if videos == paper or videos == doi %}{% assign videos = "" %}{% endif %}
+{% assign authors = p.authors | split: "|" %}
+{% assign me = p.me_author | strip %}
+{% case type %}
+  {% when "journal" %}{% assign badge = "Journal" %}{% assign bcls = "b-journal" %}
+  {% when "conference" %}{% assign badge = "Conference" %}{% assign bcls = "b-conf" %}
+  {% when "book" %}{% assign badge = "Book Chapter" %}{% assign bcls = "b-book" %}
+  {% else %}{% assign badge = "Thesis" %}{% assign bcls = "b-thesis" %}
+{% endcase %}
+
+<div class="pub-item" data-type="{{ type }}" data-reveal>
+  <article class="pub-card"{% if include.label != "" %} id="{{ include.label }}"{% endif %}>
+    {% if fig != "" %}
+      <img class="pub-fig{% if p.fit == 'contain' %} contain{% endif %}" src="{{ fig | prepend: site.github.url }}" alt="" loading="lazy"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <div class="pub-fig-ph" style="display:none" aria-hidden="true"><i class="far fa-image"></i></div>
+    {% else %}
+      <div class="pub-fig-ph" aria-hidden="true"><i class="far fa-file-alt"></i></div>
+    {% endif %}
+    <div>
+      <div class="pub-meta">
+        {% if include.label != "" %}<span class="pub-idx">[{{ include.label }}]</span>{% endif %}
+        <span class="pub-badge {{ bcls }}">{{ badge }}</span>
+        {% if status != "" %}<span class="pub-badge b-review"><i class="fas fa-hourglass-half"></i> {{ status }}</span>{% endif %}
+      </div>
+      <h3 class="pub-title">{{ p.title | strip }}</h3>
+      {% if authors.size > 0 %}
+      <div class="pub-authors">
+        {%- for a in authors -%}
+          {%- assign an = a | strip -%}
+          {%- if an == me -%}<span class="me-strong">{{ an }}</span>{%- else -%}{{ an }}{%- endif -%}
+          {%- unless forloop.last %}, {% endunless -%}
+        {%- endfor -%}
+      </div>
+      {% endif %}
+      {% if venue != "" %}<div class="pub-venue">{{ venue }}, {{ p.year | strip }}</div>{% endif %}
+      <div class="pub-actions">
+        {% if paper != "" %}<a class="btn-chip" href="{{ paper }}" target="_blank" rel="noopener"><i class="far fa-file-pdf"></i> Paper</a>{% endif %}
+        {% if doi != "" %}<a class="btn-chip" href="{{ doi }}" target="_blank" rel="noopener"><i class="fas fa-link"></i> DOI</a>{% endif %}
+        {% if code != "" %}<a class="btn-chip" href="{{ code }}" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code</a>{% endif %}
+        {% if dataset != "" %}<a class="btn-chip" href="{{ dataset }}" target="_blank" rel="noopener"><i class="fas fa-database"></i> Dataset</a>{% endif %}
+        {% if slides != "" %}<a class="btn-chip c-slides" href="{{ slides }}" target="_blank" rel="noopener"><i class="fas fa-chalkboard"></i> Slides</a>{% endif %}
+        {% if videos != "" %}<a class="btn-chip" href="{{ videos }}" target="_blank" rel="noopener"><i class="fas fa-play"></i> Video</a>{% endif %}
+        {% if status == "" %}<button type="button" class="btn-chip c-cite" onclick="showBib('bib-{{ include.uid }}')"><i class="fas fa-quote-right"></i> Cite</button>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% if status == "" %}
+  {% assign first = authors | first | strip | split: " " | last | slugify %}
+  {% assign word = p.title | slugify | split: "-" | first %}
+  {% case type %}
+    {% when "journal" %}{% assign btype = "article" %}{% assign vfield = "journal  " %}
+    {% when "thesis" %}{% assign btype = "phdthesis" %}{% assign vfield = "school   " %}
+    {% when "book" %}{% assign btype = "incollection" %}{% assign vfield = "booktitle" %}
+    {% else %}{% assign btype = "inproceedings" %}{% assign vfield = "booktitle" %}
+  {% endcase %}
+  {% assign bvenue = venue | remove: " (Q1)" | remove: ", Q1" %}
+  {% if type == "thesis" %}{% assign bvenue = "University of Calabria" %}{% endif %}
+  <script type="text/plain" id="bib-{{ include.uid }}">@{{ btype }}{{ "{" }}{{ first }}{{ p.year | strip }}{{ word }},
+  author    = {{ "{" }}{% for a in authors %}{{ a | strip }}{% unless forloop.last %} and {% endunless %}{% endfor %}},
+  title     = {{ "{" }}{{ p.title | strip }}},
+  {{ vfield }} = {{ "{" }}{{ bvenue }}},
+  year      = {{ "{" }}{{ p.year | strip }}}{% if doi contains "doi.org/" %},
+  doi       = {{ "{" }}{{ doi | split: "doi.org/" | last }}}{% endif %}
+}</script>
+  {% endif %}
+</div>

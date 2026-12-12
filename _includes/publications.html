@@ -1,454 +1,247 @@
 <!--
   PUBLICATIONS PAGE
   =================
-  Reads from _data/publications.csv — open it in Excel or Google Sheets to
-  add, edit, or remove a paper. Add a new row, fill in the columns below,
-  save/export as CSV, upload back to the same path. That's it.
+  Reads from _data/publications.csv. Open it in Excel or Google Sheets, add or edit
+  a row, save as CSV and upload it back to the same path.
 
-  COLUMNS:
-    type       journal | conference | thesis | book   (lowercase, exact match)
-    year       just the number, e.g. 2026
-    title      the paper title
-    authors    every author separated by " | "
-               e.g. "Md Babul Islam | Antonio Guerrieri | Raffaele Gravina"
-    me_author  your own name, spelled EXACTLY as it appears in the authors
-               column above — this is what gets underlined automatically
-    venue      journal/conference name, e.g. "IEEE Sensors Journal (Q1)"
-    doi        DOI link — leave blank if none
-    paper      PDF link — leave blank if none
-    code       code repo link — leave blank if none
-    slides     slides link — leave blank if none
-    videos     video link — leave blank if none
-    dataset    dataset link — leave blank if none
-    figure     image path, e.g. /assets/img/paper/journal/my-figure.jpg
-               leave blank to show a placeholder icon instead
-    fit        "cover" or "contain" — how the figure image is cropped
+  COLUMNS
+    type       journal | conference | book | thesis   (lowercase)
+    year       e.g. 2026
+    title      paper title only (no "(Under review)" here: use the status column)
+    authors    separated by " | "   e.g. "Md Babul Islam | Antonio Guerrieri"
+    me_author  your name exactly as written in authors (gets underlined)
+    venue      journal or conference name
+    doi        full DOI link, e.g. https://doi.org/10.1109/...      (or empty)
+    paper      link to the paper page or PDF                          (or empty)
+    code       link to a real code repository                         (or empty)
+    slides, videos, dataset                                           (or empty)
+    figure     thumbnail, e.g. /assets/img/paper/journal/my-figure.jpg (or empty)
+    fit        "contain" (whole image) or "cover" (cropped)
+    status     EMPTY for published or accepted papers.
+               Anything else (e.g. "Under major revision") moves the paper to
+               "Under Review" at the top, without a [J]/[C] number or Cite button.
 
-  YEARS ARE AUTOMATIC — you never need to update a year list anywhere.
-  Add a paper for any year (2020, 2026, 2031 — doesn't matter) and it will
-  appear in its own year group automatically, newest first.
-
-  NUMBERING IS CONTINUOUS ACROSS YEARS — [J1], [J2], [J3]... keep counting
-  up through every year instead of restarting at 1 each year (so if 2025
-  ended at [J9], 2026's first journal paper is automatically [J10], not
-  [J1] again). Same for conferences with [C1], [C2]... This is computed
-  automatically from how many older journal/conference papers already
-  exist — you never type the number yourself, and inserting, backdating,
-  or re-dating a paper just renumbers everything correctly on its own.
-
-  A stray space before or after any link no longer breaks anything —
-  every field is automatically trimmed before use.
+  YEARS AND NUMBERS ARE AUTOMATIC. Papers are grouped by year, newest first.
+  The oldest journal paper is [J1] and the newest has the highest number
+  (same for [C] conferences, [B] book chapters, [T] theses).
 -->
-
 <style>
-.pub-filter-wrap{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.6rem}
-.pub-filter-btn{padding:.45rem .9rem;border-radius:999px;font-size:.85rem;font-weight:700;
-  border:1px solid #e2e8f0;background:#f8fafc;color:#5d7a94;cursor:pointer;transition:all .15s}
-.pub-filter-btn:hover{border-color:#aed6f1;background:#eaf6fd;color:#21618c}
-.pub-filter-btn.active{background:#2980b9;color:#fff;border-color:#2980b9;
-  box-shadow:0 4px 12px rgba(13,148,136,.25)}
-.pub-count{display:inline-flex;align-items:center;justify-content:center;
-  width:20px;height:20px;border-radius:50%;font-size:.72rem;font-weight:800;
-  background:rgba(255,255,255,.25);margin-left:.3rem;vertical-align:middle}
-.pub-filter-btn:not(.active) .pub-count{background:#e2e8f0;color:#5d7a94}
+.pub-filter-wrap{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.pub-filter-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:999px;font-size:.86rem;font-weight:700;
+  border:1px solid #e2e8f0;background:#fff;color:#5d7a94;cursor:pointer;transition:all .15s}
+.pub-filter-btn:hover{border-color:var(--blue-light);color:var(--blue-dark)}
+.pub-filter-btn.active{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+.pub-count{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 .3rem;border-radius:999px;font-size:.72rem;font-weight:800;
+  background:rgba(255,255,255,.22)}
+.pub-filter-btn:not(.active) .pub-count{background:#eef2f6;color:#3f566c}
 
-.pub-year-group{margin-top:1.8rem}
-.pub-year-label{font-size:1.1rem;font-weight:900;color:#2c3e50;
-  padding:.4rem 0;border-bottom:2px solid #e2e8f0;margin-bottom:1rem;
-  display:flex;align-items:center;gap:.5rem}
-.pub-year-label::before{content:"";display:inline-block;width:4px;height:1.1rem;
-  border-radius:2px;background:linear-gradient(180deg,#2980b9,#aed6f1)}
+.pub-years{position:sticky;top:64px;z-index:5;display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;
+  padding:.6rem 0;margin-bottom:.4rem;background:var(--page-bg)}
+.pub-years span{font-size:.8rem;font-weight:700;color:var(--muted);margin-right:.2rem}
+.pub-years a{padding:.25rem .7rem;border-radius:8px;font-size:.84rem;font-weight:700;color:var(--blue-dark);
+  background:var(--blue-bg);text-decoration:none;transition:background .15s,color .15s}
+.pub-years a:hover,.pub-years a.on{background:var(--blue);color:#fff}
 
-.pubs-outer{display:grid;gap:1rem}
-.pub-card{display:grid;grid-template-columns:108px 1fr;gap:1rem;
-  padding:1rem 1rem 1rem 1.1rem;border-radius:16px;
-  background:#fff;border:1px solid #e9eef3;
-  box-shadow:0 6px 22px rgba(16,24,40,.05);position:relative;overflow:hidden;
-  transition:transform .18s,box-shadow .18s,border-color .18s}
-.pub-card:hover{transform:translateY(-2px);
-  box-shadow:0 14px 34px rgba(16,24,40,.09);border-color:#aed6f1}
-.pub-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
-  background:linear-gradient(180deg,#2980b9,#3498db,#f59e0b)}
+.pub-year-group{margin-top:1.6rem;scroll-margin-top:120px}
+.pub-year-group[hidden]{display:none}
+.pub-year-label{display:flex;align-items:baseline;gap:.7rem;padding:.3rem 0 .5rem;border-bottom:2px solid #e2e8f0;margin-bottom:1rem}
+.pub-year-label h2{margin:0;font-size:1.6rem;font-weight:900;color:var(--ink);letter-spacing:-.01em}
+.pub-year-label small{font-size:.85rem;font-weight:600;color:var(--muted)}
+.pub-year-label.review h2{font-size:1.25rem;display:flex;align-items:center;gap:.5rem}
+.pub-year-label.review h2 i{color:#c47a15;font-size:1rem}
 
-.pub-fig{width:108px;height:108px;border-radius:10px;object-fit:cover;
-  border:1px solid #eef2f7;flex-shrink:0}
-.pub-fig.contain{object-fit:contain}
-.pub-fig-ph{width:108px;height:108px;border-radius:10px;border:1px solid #eef2f7;
-  background:#f8fafc;display:grid;place-items:center;flex-shrink:0}
-
-.pub-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.3rem}
-.pub-idx{font-weight:900;color:#5d7a94;font-size:.88rem}
-.pub-badge{font-size:.7rem;padding:.18rem .45rem;border-radius:999px;font-weight:700;
-  border:1px solid #e2e8f0;background:#f8fafc;color:#5d7a94}
-.b-journal{background:linear-gradient(90deg,#eaf6fd,#eaf6fd);
-  border-color:#dbeafe;color:#21618c}
-.b-conf{background:#fefce8;border-color:#fde68a;color:#713f12}
-.b-book{background:#eaf6fd;border-color:#aed6f1;color:#1a5276}
-.b-thesis{background:#eaf6fd;border-color:#aed6f1;color:#1a5276}
-
-.pub-title{font-size:.98rem;font-weight:800;line-height:1.35;
-  margin:.2rem 0 .3rem;color:#2c3e50;word-wrap:break-word}
-.pub-authors{font-size:.87rem;color:#5d7a94;line-height:1.5;word-wrap:break-word}
-.pub-venue{font-size:.87rem;color:#2980b9;font-style:italic;margin-top:.1rem}
-.me-strong{font-weight:900;text-decoration:underline;color:#2c3e50}
-
-.pub-actions{margin-top:.55rem;display:flex;flex-wrap:wrap;gap:.4rem}
-.btn-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.33rem .62rem;
-  border-radius:999px;font-weight:700;font-size:.79rem;border:1px solid transparent;
-  text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .12s}
-.btn-chip:hover{transform:translateY(-1px);box-shadow:0 5px 10px rgba(0,0,0,.07)}
-.c-doi{background:#eaf6fd;border-color:#aed6f1;color:#21618c}
-.c-pdf{background:#eaf6fd;border-color:#aed6f1;color:#21618c}
-.c-code{background:#eaf6fd;border-color:#aed6f1;color:#21618c}
-.c-slides{background:#fff7ed;border-color:#fdba74;color:#9a3412}
-.c-video{background:#eaf6fd;border-color:#aed6f1;color:#21618c}
-.c-dataset{background:#eaf6fd;border-color:#aed6f1;color:#21618c}
-.c-cite{background:#eaf6fd;border-color:#aed6f1;color:#21618c}
-
+.pubs-outer{display:grid;gap:0}
+.pub-item{margin-bottom:.9rem}
 .pub-item[hidden]{display:none}
+.pub-card{display:grid;grid-template-columns:120px 1fr;gap:1.1rem;padding:1rem 1.1rem;border-radius:16px;
+  background:#fff;border:1px solid #e6edf3;position:relative;overflow:hidden;transition:border-color .2s,box-shadow .25s}
+.pub-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue);transform:scaleY(0);
+  transform-origin:top;transition:transform .35s ease}
+.pub-card:hover{border-color:var(--blue-light);box-shadow:0 12px 30px rgba(16,24,40,.08)}
+.pub-card:hover::before{transform:scaleY(1)}
+.pub-card:target{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.pub-fig{width:120px;height:100px;border-radius:10px;object-fit:cover;border:1px solid #eef2f7;background:#fafcfd;transition:transform .35s}
+.pub-fig.contain{object-fit:contain}
+.pub-card:hover .pub-fig{transform:scale(1.04)}
+.pub-fig-ph{width:120px;height:100px;border-radius:10px;border:1px solid #eef2f7;background:#f6f9fb;display:grid;place-items:center;color:#b8c6d3;font-size:1.6rem}
+.pub-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.3rem}
+.pub-idx{font-weight:900;color:var(--blue-dark);font-size:.86rem}
+.pub-badge{font-size:.72rem;padding:.16rem .55rem;border-radius:999px;font-weight:700;border:1px solid #e2e8f0;background:#f8fafc;color:#5d7a94}
+.b-journal{background:var(--blue-bg);border-color:var(--blue-light);color:var(--blue-dark)}
+.b-conf{background:#fefce8;border-color:#fde68a;color:#713f12}
+.b-book{background:#f3f0fb;border-color:#d9cff3;color:#4c3a8a}
+.b-thesis{background:#ecf7f1;border-color:#bfe3cd;color:#1e6b41}
+.b-review{background:#fff6e8;border-color:#f5d39b;color:#8a5208}
+.pub-title{font-size:1rem;font-weight:800;line-height:1.38;margin:.15rem 0 .3rem;color:var(--ink)}
+.pub-authors{font-size:.87rem;color:#5d7a94;line-height:1.55}
+.pub-venue{font-size:.87rem;color:var(--blue-dark);font-style:italic;margin-top:.15rem}
+.me-strong{font-weight:800;text-decoration:underline;text-underline-offset:2px;color:var(--ink)}
+.pub-actions{margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.4rem}
+.btn-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .68rem;border-radius:999px;font:inherit;font-weight:700;font-size:.79rem;
+  border:1px solid var(--blue-light);background:var(--blue-bg);color:var(--blue-dark);text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.btn-chip:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-chip i{font-size:.72rem}
+.c-slides{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.c-cite{background:#fff;border-color:#e2e8f0;color:#455a6e}
 
-.bib-modal{display:none;position:fixed;inset:0;z-index:9999;
-  background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:1rem}
-.bib-modal.open{display:flex}
-.bib-box{background:#fff;border-radius:16px;padding:1.4rem 1.5rem;
-  max-width:640px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.2);position:relative}
-.bib-box h4{margin:0 0 .8rem;font-size:1rem;font-weight:800;color:#111}
-.bib-box pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;
-  padding:.9rem;font-size:.8rem;line-height:1.6;overflow-x:auto;
-  white-space:pre;color:#2c3e50;margin:0}
-.bib-actions{display:flex;gap:.5rem;margin-top:.8rem}
-.bib-copy-btn{padding:.4rem .9rem;border-radius:999px;font-weight:700;font-size:.82rem;
-  background:#21618c;color:#fff;border:none;cursor:pointer}
-.bib-close-btn{padding:.4rem .9rem;border-radius:999px;font-weight:700;font-size:.82rem;
-  background:#f1f5f9;color:#5d7a94;border:none;cursor:pointer}
-.bib-copied{color:#2980b9;font-size:.8rem;font-weight:700;align-self:center}
-
+.bib-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.5);align-items:center;justify-content:center;padding:1rem}
+.bib-modal.open{display:flex;animation:fadeIn .2s ease}
+.bib-box{background:#fff;border-radius:16px;padding:1.4rem 1.5rem;max-width:640px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.2);animation:popIn .25s cubic-bezier(.2,.8,.2,1)}
+.bib-box h4{margin:0 0 .8rem;font-size:1rem;font-weight:800;color:var(--ink)}
+.bib-box pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:.9rem;font-size:.8rem;line-height:1.6;overflow-x:auto;white-space:pre;color:#2c3e50;margin:0}
+.bib-actions{display:flex;gap:.5rem;margin-top:.8rem;align-items:center}
+.bib-copy-btn{padding:.42rem .95rem;border-radius:999px;font-weight:700;font-size:.82rem;background:var(--blue-dark);color:#fff;border:none;cursor:pointer}
+.bib-close-btn{padding:.42rem .95rem;border-radius:999px;font-weight:700;font-size:.82rem;background:#f1f5f9;color:#455a6e;border:none;cursor:pointer}
+.bib-copied{color:#1e7a46;font-size:.82rem;font-weight:700}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @media(max-width:640px){
   .pub-card{grid-template-columns:1fr}
-  .pub-fig,.pub-fig-ph{width:100%;height:130px}
+  .pub-fig,.pub-fig-ph{width:100%;height:150px}
+  .pub-years{top:0}
 }
 </style>
 
+{% assign all = site.data.publications %}
+{% assign types = "journal,conference,book,thesis" | split: "," %}
+
+{% comment %} Counts per type (all) and published counts for numbering {% endcomment %}
+{% assign nj = 0 %}{% assign nc = 0 %}{% assign nb = 0 %}{% assign nt = 0 %}{% assign nr = 0 %}
+{% assign tj = 0 %}{% assign tc = 0 %}{% assign tb = 0 %}{% assign tt = 0 %}
+{% assign years_raw = "" %}
+{% for p in all %}
+  {% assign st = p.status | strip %}{% assign ty = p.type | strip %}{% assign y = p.year | strip %}
+  {% case ty %}
+    {% when "journal" %}{% assign tj = tj | plus: 1 %}
+    {% when "conference" %}{% assign tc = tc | plus: 1 %}
+    {% when "book" %}{% assign tb = tb | plus: 1 %}
+    {% when "thesis" %}{% assign tt = tt | plus: 1 %}
+  {% endcase %}
+  {% if st == "" %}
+    {% assign years_raw = years_raw | append: y | append: "," %}
+    {% case ty %}
+      {% when "journal" %}{% assign nj = nj | plus: 1 %}
+      {% when "conference" %}{% assign nc = nc | plus: 1 %}
+      {% when "book" %}{% assign nb = nb | plus: 1 %}
+      {% when "thesis" %}{% assign nt = nt | plus: 1 %}
+    {% endcase %}
+  {% else %}
+    {% assign nr = nr | plus: 1 %}
+  {% endif %}
+{% endfor %}
+{% assign all_years = years_raw | split: "," %}
+{% assign years = all_years | uniq | sort | reverse %}
+
 <div class="bib-modal" id="bib-modal" onclick="if(event.target===this)closeBib()">
-  <div class="bib-box">
-    <h4>📋 BibTeX Citation</h4>
+  <div class="bib-box" role="dialog" aria-modal="true" aria-labelledby="bib-title">
+    <h4 id="bib-title">BibTeX citation</h4>
     <pre id="bib-content"></pre>
     <div class="bib-actions">
-      <button class="bib-copy-btn" onclick="copyBib()">Copy</button>
+      <button class="bib-copy-btn" onclick="copyBib()"><i class="far fa-copy"></i> Copy</button>
       <button class="bib-close-btn" onclick="closeBib()">Close</button>
-      <span class="bib-copied" id="bib-copied" style="display:none">✓ Copied!</span>
+      <span class="bib-copied" id="bib-copied" style="display:none"><i class="fas fa-check"></i> Copied</span>
     </div>
   </div>
 </div>
 
+<div class="pub-filter-wrap" data-reveal>
+  <button class="pub-filter-btn active" data-filter="all" type="button">All <span class="pub-count">{{ all | size }}</span></button>
+  {% if tj > 0 %}<button class="pub-filter-btn" data-filter="journal" type="button"><i class="far fa-newspaper"></i> Journals <span class="pub-count">{{ tj }}</span></button>{% endif %}
+  {% if tc > 0 %}<button class="pub-filter-btn" data-filter="conference" type="button"><i class="fas fa-microphone"></i> Conferences <span class="pub-count">{{ tc }}</span></button>{% endif %}
+  {% if tb > 0 %}<button class="pub-filter-btn" data-filter="book" type="button"><i class="fas fa-book"></i> Book Chapters <span class="pub-count">{{ tb }}</span></button>{% endif %}
+  {% if tt > 0 %}<button class="pub-filter-btn" data-filter="thesis" type="button"><i class="fas fa-graduation-cap"></i> Thesis <span class="pub-count">{{ tt }}</span></button>{% endif %}
+</div>
+
+<nav class="pub-years" aria-label="Jump to year">
+  <span>Jump to</span>
+  {% if nr > 0 %}<a href="#under-review">Under review</a>{% endif %}
+  {% for y in years %}<a href="#year-{{ y }}">{{ y }}</a>{% endfor %}
+</nav>
+
+<div class="pubs-outer">
+{% assign uid = 0 %}
+{% if nr > 0 %}
+  <section class="pub-year-group" id="under-review">
+    <div class="pub-year-label review" data-reveal><h2><i class="fas fa-hourglass-half"></i>Under Review</h2><small>{{ nr }} {% if nr == 1 %}paper{% else %}papers{% endif %}</small></div>
+    <div data-stagger>
+    {% for p in all %}
+      {% assign st = p.status | strip %}
+      {% if st != "" %}
+        {% assign uid = uid | plus: 1 %}
+        {% include pub-card.html item=p label="" uid=uid %}
+      {% endif %}
+    {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{% for y in years %}
+  {% assign ny = 0 %}{% for x in all_years %}{% if x == y %}{% assign ny = ny | plus: 1 %}{% endif %}{% endfor %}
+  <section class="pub-year-group" id="year-{{ y }}">
+    <div class="pub-year-label" data-reveal><h2>{{ y }}</h2><small>{{ ny }} {% if ny == 1 %}paper{% else %}papers{% endif %}</small></div>
+    <div data-stagger>
+    {% for ty in types %}
+      {% for p in all %}
+        {% assign st = p.status | strip %}{% assign pty = p.type | strip %}{% assign py = p.year | strip %}
+        {% if st == "" and pty == ty and py == y %}
+          {% assign uid = uid | plus: 1 %}
+          {% case ty %}
+            {% when "journal" %}{% assign label = "J" | append: nj %}{% assign nj = nj | minus: 1 %}
+            {% when "conference" %}{% assign label = "C" | append: nc %}{% assign nc = nc | minus: 1 %}
+            {% when "book" %}{% assign label = "B" | append: nb %}{% assign nb = nb | minus: 1 %}
+            {% when "thesis" %}{% assign label = "T" | append: nt %}{% assign nt = nt | minus: 1 %}
+          {% endcase %}
+          {% include pub-card.html item=p label=label uid=uid %}
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+</div>
+
 <script>
-function showBib(key){
-  var el = document.getElementById('bib-'+key);
-  if(!el) return;
+function showBib(id){
+  var el = document.getElementById(id); if(!el) return;
   document.getElementById('bib-content').textContent = el.textContent;
   document.getElementById('bib-modal').classList.add('open');
-  document.getElementById('bib-copied').style.display='none';
+  document.getElementById('bib-copied').style.display = 'none';
 }
 function closeBib(){ document.getElementById('bib-modal').classList.remove('open'); }
 function copyBib(){
-  var text = document.getElementById('bib-content').textContent;
-  navigator.clipboard.writeText(text).then(function(){
-    var el = document.getElementById('bib-copied');
-    el.style.display='inline';
-    setTimeout(function(){el.style.display='none'},2000);
+  navigator.clipboard.writeText(document.getElementById('bib-content').textContent).then(function(){
+    var el = document.getElementById('bib-copied'); el.style.display = 'inline';
+    setTimeout(function(){ el.style.display = 'none'; }, 2000);
   });
 }
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBib()});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeBib(); });
 
-document.addEventListener('DOMContentLoaded',function(){
-  var btns = document.querySelectorAll('.pub-filter-btn');
-  var items = document.querySelectorAll('.pub-item');
-  btns.forEach(function(btn){
-    btn.addEventListener('click',function(){
-      var filter = this.dataset.filter;
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      items.forEach(function(item){
-        if(filter==='all'||item.dataset.type===filter){ item.removeAttribute('hidden'); }
-        else { item.setAttribute('hidden',''); }
-      });
-      document.querySelectorAll('.pub-year-group').forEach(function(grp){
-        var visible=grp.querySelectorAll('.pub-item:not([hidden])').length>0;
-        grp.style.display=visible?'':'none';
-      });
+document.querySelectorAll('.pub-filter-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var f = this.dataset.filter;
+    document.querySelectorAll('.pub-filter-btn').forEach(function(b){ b.classList.toggle('active', b === btn); });
+    document.querySelectorAll('.pub-item').forEach(function(it){ it.hidden = !(f === 'all' || it.dataset.type === f); });
+    document.querySelectorAll('.pub-year-group').forEach(function(g){
+      var show = !!g.querySelector('.pub-item:not([hidden])');
+      g.hidden = !show;
+      var link = document.querySelector('.pub-years a[href="#' + g.id + '"]');
+      if (link) link.style.display = show ? '' : 'none';
     });
   });
 });
+
+/* Highlight the year you are reading in the "Jump to" bar */
+(function(){
+  if (!('IntersectionObserver' in window)) return;
+  var links = {};
+  document.querySelectorAll('.pub-years a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) {
+        Object.keys(links).forEach(function(k){ links[k].classList.toggle('on', k === en.target.id); });
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('.pub-year-group').forEach(function(g){ io.observe(g); });
+})();
 </script>
-
-<!--
-  DYNAMIC YEAR + TYPE COMPUTATION
-  This block figures out, from the actual data, which years exist and
-  how many papers of each type there are — nothing here is hardcoded,
-  so a paper for any new year just works automatically.
--->
-{% assign all_pubs = site.data.publications %}
-{% assign jtotal = all_pubs | where: "type", "journal" | size %}
-{% assign ctotal = all_pubs | where: "type", "conference" | size %}
-{% assign ttotal = all_pubs | where: "type", "thesis" | size %}
-{% assign btotal = all_pubs | where: "type", "book" | size %}
-{% assign grand_total = all_pubs | size %}
-
-{% assign years_raw = "" %}
-{% for item in all_pubs %}
-  {% assign years_raw = years_raw | append: item.year %}
-  {% unless forloop.last %}{% assign years_raw = years_raw | append: "," %}{% endunless %}
-{% endfor %}
-{% assign years_list = years_raw | split: "," | uniq | sort | reverse %}
-
-{% comment %}
-  CONTINUOUS NUMBERING SETUP (see the note above: [J]/[C] numbers keep
-  counting up across years instead of resetting each year). For every
-  year, oldest first, we record how many journal/conference papers
-  already existed in strictly-older years — that running total becomes
-  the "offset" added to a paper's position within its own year.
-{% endcomment %}
-{% assign years_asc = years_list | reverse %}
-{% assign joff_str = "" %}
-{% assign coff_str = "" %}
-{% assign jrun = 0 %}
-{% assign crun = 0 %}
-{% for y in years_asc %}
-  {% assign joff_str = joff_str | append: jrun %}
-  {% assign coff_str = coff_str | append: crun %}
-  {% unless forloop.last %}
-    {% assign joff_str = joff_str | append: "," %}
-    {% assign coff_str = coff_str | append: "," %}
-  {% endunless %}
-  {% assign y_items = all_pubs | where: "year", y %}
-  {% assign y_j = y_items | where: "type", "journal" | size %}
-  {% assign y_c = y_items | where: "type", "conference" | size %}
-  {% assign jrun = jrun | plus: y_j %}
-  {% assign crun = crun | plus: y_c %}
-{% endfor %}
-{% assign joff_list = joff_str | split: "," | reverse %}
-{% assign coff_list = coff_str | split: "," | reverse %}
-
-<div class="pub-filter-wrap">
-  <button class="pub-filter-btn active" data-filter="all" type="button">
-    All <span class="pub-count">{{ grand_total }}</span>
-  </button>
-  <button class="pub-filter-btn" data-filter="journal" type="button">
-    📄 Journals <span class="pub-count">{{ jtotal }}</span>
-  </button>
-  <button class="pub-filter-btn" data-filter="conference" type="button">
-    🎤 Conferences <span class="pub-count">{{ ctotal }}</span>
-  </button>
-  {% if btotal > 0 %}
-  <button class="pub-filter-btn" data-filter="book" type="button">
-    📚 Book Chapters <span class="pub-count">{{ btotal }}</span>
-  </button>
-  {% else %}
-  <button class="pub-filter-btn" data-filter="book" type="button">📚 Book Chapters</button>
-  {% endif %}
-  <button class="pub-filter-btn" data-filter="thesis" type="button">
-    🎓 Thesis <span class="pub-count">{{ ttotal }}</span>
-  </button>
-</div>
-
-<div class="pubs-outer">
-{% for year in years_list %}
-  {% assign year_idx0 = forloop.index0 %}
-  {% assign year_items = all_pubs | where: "year", year %}
-  {% assign year_has_items = year_items | size %}
-  {% if year_has_items > 0 %}
-  <div class="pub-year-group">
-    <div class="pub-year-label">{{ year }}</div>
-
-    {% assign jitems = year_items | where: "type", "journal" %}
-    {% assign jolder = joff_list[year_idx0] %}
-    {% for item in jitems %}
-      {% assign jidx = jolder | plus: forloop.index %}
-      {% assign jnum = "J" | append: jidx %}
-      {% assign bkey = item.authors | split: "|" | first | strip | split: " " | last | append: item.year %}
-      <div class="pub-item" data-type="journal">
-        <article class="pub-card" id="{{ jnum }}">
-          {% assign fig = item.figure | strip %}
-          {% if fig != "" %}
-            <img class="pub-fig{% if item.fit == 'contain' %} contain{% endif %}"
-                 src="{{ fig | relative_url }}" alt="figure"
-                 onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
-            <div class="pub-fig-ph" style="display:none" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" width="40"><path d="M4 5h16v14H4z" stroke="#cbd5e1" stroke-width="1.5"/><path d="M4 15l4-4 5 5 3-3 4 4" stroke="#cbd5e1" stroke-width="1.5"/></svg>
-            </div>
-          {% else %}
-            <div class="pub-fig-ph" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" width="40"><path d="M4 5h16v14H4z" stroke="#cbd5e1" stroke-width="1.5"/><path d="M4 15l4-4 5 5 3-3 4 4" stroke="#cbd5e1" stroke-width="1.5"/></svg>
-            </div>
-          {% endif %}
-          <div>
-            <div class="pub-meta">
-              <span class="pub-idx">[{{ jnum }}]</span>
-              <span class="pub-badge b-journal">Journal</span>
-              <span class="pub-badge">{{ item.year }}</span>
-            </div>
-            <h5 class="pub-title">{{ item.title | strip }}</h5>
-            <div class="pub-authors">
-              {% assign author_list = item.authors | split: "|" %}
-              {% assign me = item.me_author | strip %}
-              {% for a in author_list %}
-                {% assign a_trim = a | strip %}
-                {% if forloop.index0 > 0 %}, {% endif %}
-                {% if a_trim == me %}<span class="me-strong">{{ a_trim }}</span>{% else %}{{ a_trim }}{% endif %}
-              {% endfor %}
-            </div>
-            {% assign venue = item.venue | strip %}
-            {% if venue != "" %}<div class="pub-venue">{{ venue }}</div>{% endif %}
-            <div class="pub-actions">
-              {% assign doi = item.doi | strip %}{% if doi != "" %}<a class="btn-chip c-doi" href="{{ doi }}" target="_blank" rel="noopener">DOI</a>{% endif %}
-              {% assign paper = item.paper | strip %}{% if paper != "" %}<a class="btn-chip c-pdf" href="{{ paper }}" target="_blank" rel="noopener">PDF</a>{% endif %}
-              {% assign slides = item.slides | strip %}{% if slides != "" %}<a class="btn-chip c-slides" href="{{ slides }}" target="_blank" rel="noopener">Slides</a>{% endif %}
-              {% assign videos = item.videos | strip %}{% if videos != "" %}<a class="btn-chip c-video" href="{{ videos }}" target="_blank" rel="noopener">Video</a>{% endif %}
-              {% assign code = item.code | strip %}{% if code != "" %}<a class="btn-chip c-code" href="{{ code }}" target="_blank" rel="noopener">Code</a>{% endif %}
-              {% assign dataset = item.dataset | strip %}{% if dataset != "" %}<a class="btn-chip c-dataset" href="{{ dataset }}" target="_blank" rel="noopener">Dataset</a>{% endif %}
-              <button class="btn-chip c-cite" onclick="showBib('{{ bkey }}-{{ jnum }}')">📋 Cite</button>
-            </div>
-          </div>
-        </article>
-        <pre id="bib-{{ bkey }}-{{ jnum }}" style="display:none">@article{{"{"}}{{ bkey }}-{{ jnum }},
-  author = {{ "{" }}{% for a in author_list %}{{ a | strip }}{% unless forloop.last %} and {% endunless %}{% endfor %}},
-  title  = {{ "{" }}{{ item.title | strip }}},
-  journal= {{ "{" }}{{ venue }}},
-  year   = {{ "{" }}{{ item.year }}},
-  {% if doi != "" %}doi    = {{ "{" }}{{ doi }}},{% endif %}
-
-}</pre>
-      </div>
-    {% endfor %}
-
-    {% assign citems = year_items | where: "type", "conference" %}
-    {% assign colder = coff_list[year_idx0] %}
-    {% for item in citems %}
-      {% assign cidx = colder | plus: forloop.index %}
-      {% assign cnum = "C" | append: cidx %}
-      {% assign bkey = item.authors | split: "|" | first | strip | split: " " | last | append: item.year %}
-      <div class="pub-item" data-type="conference">
-        <article class="pub-card" id="{{ cnum }}">
-          {% assign fig = item.figure | strip %}
-          {% if fig != "" %}
-            <img class="pub-fig{% if item.fit == 'contain' %} contain{% endif %}"
-                 src="{{ fig | relative_url }}" alt="figure"
-                 onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
-            <div class="pub-fig-ph" style="display:none" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" width="40"><path d="M4 5h16v14H4z" stroke="#cbd5e1" stroke-width="1.5"/><path d="M4 15l4-4 5 5 3-3 4 4" stroke="#cbd5e1" stroke-width="1.5"/></svg>
-            </div>
-          {% else %}
-            <div class="pub-fig-ph" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" width="40"><path d="M4 5h16v14H4z" stroke="#cbd5e1" stroke-width="1.5"/><path d="M4 15l4-4 5 5 3-3 4 4" stroke="#cbd5e1" stroke-width="1.5"/></svg>
-            </div>
-          {% endif %}
-          <div>
-            <div class="pub-meta">
-              <span class="pub-idx">[{{ cnum }}]</span>
-              <span class="pub-badge b-conf">Conference</span>
-              <span class="pub-badge">{{ item.year }}</span>
-            </div>
-            <h5 class="pub-title">{{ item.title | strip }}</h5>
-            <div class="pub-authors">
-              {% assign author_list = item.authors | split: "|" %}
-              {% assign me = item.me_author | strip %}
-              {% for a in author_list %}
-                {% assign a_trim = a | strip %}
-                {% if forloop.index0 > 0 %}, {% endif %}
-                {% if a_trim == me %}<span class="me-strong">{{ a_trim }}</span>{% else %}{{ a_trim }}{% endif %}
-              {% endfor %}
-            </div>
-            {% assign venue = item.venue | strip %}
-            {% if venue != "" %}<div class="pub-venue">{{ venue }}</div>{% endif %}
-            <div class="pub-actions">
-              {% assign doi = item.doi | strip %}{% if doi != "" %}<a class="btn-chip c-doi" href="{{ doi }}" target="_blank" rel="noopener">DOI</a>{% endif %}
-              {% assign paper = item.paper | strip %}{% if paper != "" %}<a class="btn-chip c-pdf" href="{{ paper }}" target="_blank" rel="noopener">PDF</a>{% endif %}
-              {% assign slides = item.slides | strip %}{% if slides != "" %}<a class="btn-chip c-slides" href="{{ slides }}" target="_blank" rel="noopener">Slides</a>{% endif %}
-              {% assign videos = item.videos | strip %}{% if videos != "" %}<a class="btn-chip c-video" href="{{ videos }}" target="_blank" rel="noopener">Video</a>{% endif %}
-              {% assign code = item.code | strip %}{% if code != "" %}<a class="btn-chip c-code" href="{{ code }}" target="_blank" rel="noopener">Code</a>{% endif %}
-              {% assign dataset = item.dataset | strip %}{% if dataset != "" %}<a class="btn-chip c-dataset" href="{{ dataset }}" target="_blank" rel="noopener">Dataset</a>{% endif %}
-              <button class="btn-chip c-cite" onclick="showBib('{{ bkey }}-{{ cnum }}')">📋 Cite</button>
-            </div>
-          </div>
-        </article>
-        <pre id="bib-{{ bkey }}-{{ cnum }}" style="display:none">@inproceedings{{"{"}}{{ bkey }}-{{ cnum }},
-  author   = {{ "{" }}{% for a in author_list %}{{ a | strip }}{% unless forloop.last %} and {% endunless %}{% endfor %}},
-  title    = {{ "{" }}{{ item.title | strip }}},
-  booktitle= {{ "{" }}{{ venue }}},
-  year     = {{ "{" }}{{ item.year }}},
-  {% if doi != "" %}doi      = {{ "{" }}{{ doi }}},{% endif %}
-
-}</pre>
-      </div>
-    {% endfor %}
-
-    {% assign titems = year_items | where: "type", "thesis" %}
-    {% for item in titems %}
-      <div class="pub-item" data-type="thesis">
-        <article class="pub-card" id="T1">
-          <div class="pub-fig-ph" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" width="40"><path d="M6 7h12M6 11h8M6 15h10" stroke="#cbd5e1" stroke-width="1.5"/></svg>
-          </div>
-          <div>
-            <div class="pub-meta">
-              <span class="pub-idx">[T1]</span>
-              <span class="pub-badge b-thesis">Thesis</span>
-              <span class="pub-badge">{{ item.year }}</span>
-            </div>
-            <h5 class="pub-title">{{ item.title | strip }}</h5>
-            {% assign venue = item.venue | strip %}
-            {% if venue != "" %}<div class="pub-venue">{{ venue }}</div>{% endif %}
-            <div class="pub-actions">
-              {% assign doi = item.doi | strip %}{% if doi != "" %}<a class="btn-chip c-doi" href="{{ doi }}" target="_blank" rel="noopener">DOI</a>{% endif %}
-              {% assign paper = item.paper | strip %}{% if paper != "" %}<a class="btn-chip c-pdf" href="{{ paper }}" target="_blank" rel="noopener">PDF</a>{% endif %}
-              <button class="btn-chip c-cite" onclick="showBib('thesisT1')">📋 Cite</button>
-            </div>
-          </div>
-        </article>
-        <pre id="bib-thesisT1" style="display:none">@phdthesis{{"{"}}Islam{{ item.year }},
-  author = {{ "{" }}Md Babul Islam},
-  title  = {{ "{" }}{{ item.title | strip }}},
-  school = {{ "{" }}{{ venue | default: "University of Calabria" }}},
-  year   = {{ "{" }}{{ item.year }}},
-}</pre>
-      </div>
-    {% endfor %}
-
-    {% assign bitems = year_items | where: "type", "book" %}
-    {% for item in bitems %}
-      <div class="pub-item" data-type="book">
-        <article class="pub-card" id="B1">
-          <div class="pub-fig-ph" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" width="40"><path d="M6 4h9a2 2 0 012 2v14l-5.5-3L6 20V6a2 2 0 012-2z" stroke="#cbd5e1" stroke-width="1.5"/></svg>
-          </div>
-          <div>
-            <div class="pub-meta">
-              <span class="pub-idx">[B]</span>
-              <span class="pub-badge b-book">Book Chapter</span>
-              <span class="pub-badge">{{ item.year }}</span>
-            </div>
-            <h5 class="pub-title">{{ item.title | strip }}</h5>
-            <div class="pub-authors">
-              {% assign author_list = item.authors | split: "|" %}
-              {% assign me = item.me_author | strip %}
-              {% for a in author_list %}
-                {% assign a_trim = a | strip %}
-                {% if forloop.index0 > 0 %}, {% endif %}
-                {% if a_trim == me %}<span class="me-strong">{{ a_trim }}</span>{% else %}{{ a_trim }}{% endif %}
-              {% endfor %}
-            </div>
-            {% assign venue = item.venue | strip %}
-            {% if venue != "" %}<div class="pub-venue">{{ venue }}</div>{% endif %}
-            <div class="pub-actions">
-              {% assign doi = item.doi | strip %}{% if doi != "" %}<a class="btn-chip c-doi" href="{{ doi }}" target="_blank" rel="noopener">DOI</a>{% endif %}
-              {% assign paper = item.paper | strip %}{% if paper != "" %}<a class="btn-chip c-pdf" href="{{ paper }}" target="_blank" rel="noopener">PDF</a>{% endif %}
-            </div>
-          </div>
-        </article>
-      </div>
-    {% endfor %}
-
-  </div>
-  {% endif %}
-{% endfor %}
-</div>
