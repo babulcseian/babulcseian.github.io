@@ -14,6 +14,6 @@ title: "CV"
             border-radius:12px;background:#0d9488;color:#fff;font-weight:800;
             font-size:1rem;text-decoration:none;
             box-shadow:0 4px 16px rgba(13,148,136,.3)">
-    📄 Download CV (PDF)
+    Download CV (PDF)
   </a>
 </div>
