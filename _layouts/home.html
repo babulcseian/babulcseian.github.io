@@ -217,6 +217,10 @@ layout: default
       <div class="hero-social">
         <a href="https://scholar.google.com/citations?user=Zaf5EhQAAAAJ" target="_blank" rel="noopener">
           <span class="soc-icon"><i class="ai ai-google-scholar"></i></span> Google Scholar</a>
+        {%- comment -%} ResearchGate: write your profile address between the quotes. Empty = icon hidden. {%- endcomment -%}
+        {%- assign researchgate = "" %}
+        {% if researchgate != "" %}<a href="{{ researchgate }}" target="_blank" rel="noopener">
+          <span class="soc-icon"><i class="ai ai-researchgate"></i></span> ResearchGate</a>{% endif %}
         <a href="https://github.com/babulcseian" target="_blank" rel="noopener">
           <span class="soc-icon"><i class="fab fa-github"></i></span> GitHub</a>
         <a href="https://www.linkedin.com/in/babulcseian/" target="_blank" rel="noopener">
@@ -259,6 +263,8 @@ layout: default
         <ul><li>IoT energy efficiency</li><li>Smart buildings and digital twins</li><li>Smart agriculture</li></ul>
       </div>
     </div>
+
+    {% include scholar.html %}
 
     <div class="hero-more">
     <div class="hero-story">
