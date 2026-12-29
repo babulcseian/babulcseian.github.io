@@ -239,7 +239,7 @@
 .dv .site-nav-brand{color:#2980b9}.dv .site-nav-brand:hover{color:#21618c}
 .dv .site-nav-links a{color:#34495e}.dv .site-nav-links a:hover,.dv .site-nav-links a.active{color:#fff}
 .dv .site-nav-links a.nav-cv{color:#1f6391}.dv .site-nav-links a.nav-cv:hover{color:#fff}
-.w09{--font-body:'Nunito Sans',sans-serif;--accent:#2471a3;--accent-ink:#1c5c86;--accent-soft:#e6f0f7;--ink:#18242f;--text:#2f3c48;--muted:#596775;--rule:#d5e1ea;--head-weight:800}
+.w09{--font-body:'Fira Sans',sans-serif;--accent:#2471a3;--accent-ink:#1c5c86;--accent-soft:#e6f0f7;--ink:#18242f;--text:#2f3c48;--muted:#596775;--rule:#d5e1ea;--head-weight:700}
 .w09 .rp-section,.w09 .news-wrap,.w09 .memories-section,.w09 .kw-groups,.w09 .pub-year-group,.w09 .tut-list,.w09 .svc-section,.w09 .contact-wrap{border-radius:14px;padding:1.4rem 1.6rem}
 .w09 .rp-section{background:#edf4f9}
 .w09 .news-wrap{background:#eef6f1}
@@ -289,3 +289,63 @@
   .dv .hero-more{grid-template-columns:1fr}
   .dv .hero-more .current,.dv .hero-more .proj-links{grid-column:1;grid-row:auto}
 }
+
+/* ═══ Text sizes: five steps, nothing smaller than 16px except short labels ═══
+   To make all text bigger or smaller, change --fs (.98 now; 1.05 is bigger). The menu bar is not affected. */
+.dv{--fs:.98;
+  --t-label:calc(.95rem*var(--fs)); --t-small:calc(1rem*var(--fs)); --t-body:calc(1.125rem*var(--fs));
+  --t-item:calc(1.22rem*var(--fs)); --t-section:calc(1.65rem*var(--fs)); --name-size:calc(3rem*var(--fs))}
+/* labels, buttons, dates */
+.dv :is(.rp-status,.cur-status,.cur-label,.pub-count,.pub-badge,.tut-cat,.news-location,.news-year-badge small,.pub-year-label small,.mem-caption,.lb-count,.bib-box pre,.work-period){font-size:var(--t-label)}
+.dv .news-art{font-size:calc(.9rem*var(--fs))}
+/* supporting text */
+.dv :is(.rp-filter button,.pub-filter-btn,.tut-filter-btn,.pub-years span,.pub-years a,.news-years a,.rp-meta,.rp-link,.news-date,.news-btn,.pub-idx,.pub-authors,.pub-venue,.btn-chip,.tut-meta,.tut-link-btn,.work-loc,.work-role,.svc-mode,.svc-domain span,.proj-link,.mem-pause,.bib-copy-btn,.bib-close-btn,.bib-copied,.ticker,.sec-head a.more-link,.site-foot p,.hero-loc,.lb-cap),
+.dv .hero-head .hero-social a{font-size:var(--t-small)}
+/* reading text */
+.dv :is(.hero-bio>p,.hero-story p,.current p,.cur-list li,.kw li,.rp-desc,.news-desc,.tut-summary,.tut-body,.work-bullets,.work-hero-text p,.svc-intro,.svc-p,.svc-chip,.svc-inst li,.svc-domain b,.contact-row,.contact-row address,.col-md-12 p){font-size:var(--t-body);line-height:1.6}
+.dv .tut-body p,.dv .col-md-12 p[style],.dv h3[style]+p[style],.dv .section-title~p[style]{font-size:var(--t-body)!important}
+.dv code{font-size:.92em}
+.dv .hero-role{font-size:calc(1.3rem*var(--fs))}
+/* titles of single items */
+.dv :is(.rp-title,.news-headline,.pub-title,.tut-title,.work-info h3,.svc-h,.current .cur-title,.kw h3,.tut-body h5,.bib-box h4){font-size:var(--t-item);line-height:1.35}
+.dv :is(.pub-title,.pub-authors,.pub-venue,.rp-title,.news-headline,.tut-title){overflow-wrap:anywhere}
+/* section titles */
+.dv :is(.sec-head h2,.news-year-badge,.pub-year-label h2,.pub-year-label.review h2,.work-section-title,.memories-title,.contact-info h4){font-size:var(--t-section)}
+.dv .work-hero-text h2,.dv .col-md-12 h3,.dv h3[style]{font-size:calc(2.1rem*var(--fs))!important}
+/* room for the larger text */
+.dv .hero-head .hero-social{grid-template-columns:repeat(auto-fill,minmax(calc(9.6rem*var(--fs)),1fr));max-width:40rem}
+.dv .rp-filter,.dv .pub-filter-wrap,.dv .tut-filter{flex-wrap:wrap;gap:.3rem 1.4rem}
+.dv :is(.work-section-title,.section-title,.memories-title){font-family:var(--font-head);font-weight:var(--head-weight);color:var(--ink)}
+.dv .news-year-badge small,.dv .pub-year-label small{font-family:var(--font-body)}
+/* current research below the story, full width, so no side stays empty */
+.dv .hero-more{display:block}
+.dv .hero-more .proj-links{margin:1.2rem 0 0}
+.dv .hero-more .current{margin:2rem 0 0;padding-top:1.4rem;border-top:1px solid var(--rule)}
+.dv .cur-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 2.4rem}
+.dv .cur-list li{margin:0}
+.dv .cur-list :is(i,svg){width:1.2em;height:1em}
+@media(max-width:760px){
+  .dv{--t-body:calc(1.06rem*var(--fs));--t-item:calc(1.16rem*var(--fs));--t-section:calc(1.45rem*var(--fs));--name-size:calc(2.3rem*var(--fs))}
+  .dv .hero-head .hero-social{grid-template-columns:repeat(2,max-content)}
+  .dv .news-art{font-size:.8rem}
+  .dv .cur-list{grid-template-columns:1fr}
+  .dv .mem-caption{font-size:.85rem;white-space:normal}
+  .dv .contact-row :is(a,address,span){overflow-wrap:anywhere;min-width:0}
+}
+
+/* even text edges: all paragraphs line up left and right; titles stay left */
+.dv :is(.hero-bio>p,.hero-story p,.current p,.cur-list li>span,.rp-desc,.news-desc,.tut-summary,.tut-body p,.tut-body li,.svc-intro,.svc-p,.work-hero-text p,.work-bullets li,.pub-authors),
+.dv .section-title~p[style]{text-align:justify;text-wrap:wrap;hyphens:manual;-webkit-hyphens:manual}
+.dv .nb{white-space:nowrap}
+.dv .cur-list{grid-template-columns:1fr;gap:.45rem}
+/* narrow columns: a long word may split, so no wide holes between words */
+.dv.w09 .rp-desc{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:8 4 4}
+@media(max-width:760px){
+  .dv :is(.hero-bio>p,.hero-story p,.current p,.cur-list li>span,.rp-desc,.news-desc,.tut-summary,.tut-body p,.tut-body li,.svc-intro,.svc-p,.work-hero-text p,.work-bullets li),
+  .dv .section-title~p[style]{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:8 4 4}
+  /* very narrow text beside a picture stays left: even edges would leave holes */
+  .dv.w09 :is(.news-desc,.tut-summary,.pub-authors){text-align:left;hyphens:manual;-webkit-hyphens:manual}
+}
+/* projects: one wide column until there is room for two */
+@media(max-width:1199px){.dv .rp-grid{grid-template-columns:1fr}}
+/* end even text edges */
