@@ -22,8 +22,8 @@
 
 /* ── section headings: no icon tiles ── */
 .dv .sec-head{border-bottom:1px solid var(--rule);margin:3rem 0 1.2rem;padding-bottom:.5rem}
-.dv .sec-head h2{font-size:1.35rem;gap:0}
-.dv .sec-head h2 .ico{display:none}
+.dv .sec-head :is(h1,h2){font-size:1.35rem;gap:0}
+.dv .sec-head :is(h1,h2) .ico{display:none}
 .dv .sec-head a.more-link{font-weight:600}
 .dv .section-title::before,.dv .work-section-title::before,.dv .svc-h::before{display:none}
 .dv .section-title,.dv .work-section-title{border-bottom:1px solid var(--rule)}
@@ -150,7 +150,7 @@
 /* ── work ── */
 .dv .work-hero{background:none;border:0;border-radius:0;padding:0;margin-bottom:1rem}
 .dv .work-hero-icon,.dv .work-icon{display:none}
-.dv .work-hero-text h2{font-size:1.8rem;color:var(--ink)}
+.dv .work-hero-text h1{font-size:1.8rem;color:var(--ink)}
 .dv .work-hero-text p{color:var(--muted)}
 .dv .work-card{background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;box-shadow:none;padding:1.1rem 0;margin:0;transform:none}
 .dv .work-card:hover{box-shadow:none;transform:none}
@@ -192,7 +192,7 @@
 .dv .contact-row .c-label{font-weight:600}
 .dv .contact-photo{box-shadow:none;border-radius:var(--photo-radius)}
 .dv .contact-photo img{background:var(--accent-soft)}
-.dv .col-md-12 h3{color:var(--ink);font-family:var(--font-head)}
+.dv .col-md-12 :is(h1,h3){color:var(--ink);font-family:var(--font-head)}
 .dv .col-md-12 p[style]{color:var(--text)!important}
 .dv .col-md-12 a[style]{background:var(--accent)!important;color:var(--on-accent)!important;border-radius:4px!important;box-shadow:none!important}
 
@@ -303,15 +303,15 @@
 .dv .hero-head .hero-social a{font-size:var(--t-small)}
 /* reading text */
 .dv :is(.hero-bio>p,.hero-story p,.current p,.cur-list li,.kw li,.rp-desc,.news-desc,.tut-summary,.tut-body,.work-bullets,.work-hero-text p,.svc-intro,.svc-p,.svc-chip,.svc-inst li,.svc-domain b,.contact-row,.contact-row address,.col-md-12 p){font-size:var(--t-body);line-height:1.6}
-.dv .tut-body p,.dv .col-md-12 p[style],.dv h3[style]+p[style],.dv .section-title~p[style]{font-size:var(--t-body)!important}
+.dv .tut-body p,.dv .col-md-12 p[style],.dv :is(h1,h3)[style]+p[style],.dv .section-title~p[style]{font-size:var(--t-body)!important}
 .dv code{font-size:.92em}
 .dv .hero-role{font-size:calc(1.3rem*var(--fs))}
 /* titles of single items */
 .dv :is(.rp-title,.news-headline,.pub-title,.tut-title,.work-info h3,.svc-h,.current .cur-title,.kw h3,.tut-body h5,.bib-box h4){font-size:var(--t-item);line-height:1.35}
 .dv :is(.pub-title,.pub-authors,.pub-venue,.rp-title,.news-headline,.tut-title){overflow-wrap:anywhere}
 /* section titles */
-.dv :is(.sec-head h2,.news-year-badge,.pub-year-label h2,.pub-year-label.review h2,.work-section-title,.memories-title,.contact-info h4){font-size:var(--t-section)}
-.dv .work-hero-text h2,.dv .col-md-12 h3,.dv h3[style]{font-size:calc(2.1rem*var(--fs))!important}
+.dv :is(.sec-head h1,.sec-head h2,.news-year-badge,.pub-year-label h2,.pub-year-label.review h2,.work-section-title,.memories-title,.contact-info h4){font-size:var(--t-section)}
+.dv .work-hero-text h1,.dv .col-md-12 :is(h1,h3),.dv :is(h1,h3)[style]{font-size:calc(2.1rem*var(--fs))!important}
 /* room for the larger text */
 .dv .hero-head .hero-social{grid-template-columns:repeat(auto-fill,minmax(calc(9.6rem*var(--fs)),1fr));max-width:40rem}
 .dv .rp-filter,.dv .pub-filter-wrap,.dv .tut-filter{flex-wrap:wrap;gap:.3rem 1.4rem}
