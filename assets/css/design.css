@@ -349,27 +349,3 @@
 /* projects: one wide column until there is room for two */
 @media(max-width:1199px){.dv .rp-grid{grid-template-columns:1fr}}
 /* end even text edges */
-
-/* citations: numbers on the left, one bar per year on the right */
-.dv .cite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.9rem 3.2rem;margin:0 0 2rem}
-.dv .cite-nums{margin:0;display:flex;flex-direction:column}
-.dv .cite-nums div{flex:1;display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--rule)}
-.dv .cite-nums div:last-child{border-bottom:0}
-.dv .cite-nums dt{font-size:var(--t-body);font-weight:400;color:var(--text)}
-.dv .cite-nums dd{margin:0;font-size:var(--t-section);line-height:1.2;font-weight:var(--head-weight);color:var(--ink);font-variant-numeric:tabular-nums}
-.dv .cite-plot h3{font-size:var(--t-small);margin:0 0 .5rem}
-.dv .cite-bars{list-style:none;margin:0;padding:0;display:flex;gap:clamp(.4rem,2vw,1.4rem)}
-.dv .cite-bars li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:center}
-.dv .cite-n{font-size:var(--t-small);font-weight:600;color:var(--ink);line-height:1.3}
-.dv .cite-bar{height:calc(var(--h)*1.1px);min-height:2px;background:var(--accent);border-radius:4px 4px 0 0}
-.dv .cite-bars .now .cite-bar{opacity:.7}
-.dv .cite-y{font-size:var(--t-label);color:var(--muted);border-top:1px solid var(--muted);padding-top:.3rem;margin:0 calc(clamp(.4rem,2vw,1.4rem)/-2);white-space:nowrap}
-.dv .cite-bars li:first-child .cite-y{margin-left:0}
-.dv .cite-bars li:last-child .cite-y{margin-right:0}
-.dv .cite-y small{font-size:1em}
-.dv .cite-src{grid-column:1/-1;margin:0;font-size:var(--t-label);color:var(--muted)}
-@media(max-width:760px){
-  .dv .cite{grid-template-columns:1fr;gap:1.2rem}
-  .dv .cite-y small{display:block}
-  .dv .cite-y{line-height:1.4;height:calc(2.8em + .3rem + 1px)} /* two lines for every year, so all bars stand on one line */
-}
