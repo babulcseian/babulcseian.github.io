@@ -144,11 +144,11 @@ footer { color: var(--muted); font-size: .85rem; }
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   border-bottom: 2px solid var(--border); padding-bottom: .55rem; margin: 2.6rem 0 1.4rem;
 }
-.sec-head h2 {
+.sec-head h1, .sec-head h2 {
   margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--ink);
   display: flex; align-items: center; gap: .6rem;
 }
-.sec-head h2 .ico {
+.sec-head h1 .ico, .sec-head h2 .ico {
   width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
   background: var(--blue-bg); color: var(--blue); font-size: .95rem;
 }
