@@ -1,62 +1,15 @@
+---
+layout: null
+---
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
-
-
-<url>
-  <loc>https://babulcseian.github.io/</loc>
-  <lastmod>2023-07-09T17:13:06+00:00</lastmod>
-  <priority>1.00</priority>
-</url>
-<url>
-  <loc>https://babulcseian.github.io/news</loc>
-  <lastmod>2023-07-09T17:13:06+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://babulcseian.github.io/publications</loc>
-  <lastmod>2023-07-09T17:13:06+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://babulcseian.github.io/publications/Md_Babul_Islam_CV_2023.pdf</loc>
-  <lastmod>2023-07-09T17:13:03+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://babulcseian.github.io/contact</loc>
-  <lastmod>2023-07-09T17:13:06+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://babulcseian.github.io/publications/Certificate/Review-Certificate-EMCEI-23-.pdf</loc>
-  <lastmod>2023-07-09T17:13:03+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://babulcseian.github.io/publications/Certificate/QUATIC-2023.pdf</loc>
-  <lastmod>2023-07-09T17:13:03+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://babulcseian.github.io/services/</loc>
-  <lastmod>2026-12-22T00:00:00+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://babulcseian.github.io/work/</loc>
-  <lastmod>2026-12-22T00:00:00+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://babulcseian.github.io/Tutorial/</loc>
-  <lastmod>2026-12-22T00:00:00+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-
-
+<!-- All page addresses for search engines. The date changes by itself when the website is rebuilt. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- assign pages = "/,/publications/,/news/,/work/,/services/,/Tutorial/,/contact/,/cv/" | split: "," %}
+{%- for p in pages %}
+  <url><loc>{{ site.url }}{{ p }}</loc><lastmod>{{ site.time | date: "%Y-%m-%d" }}</lastmod></url>
+{%- endfor %}
+  <url><loc>{{ site.url }}/soil_sensors_data/</loc></url>
+  <url><loc>{{ site.url }}/publications/Md_Babul_Islam_CV_2023.pdf</loc></url>
+  <url><loc>{{ site.url }}/publications/Certificate/Review-Certificate-EMCEI-23-.pdf</loc></url>
+  <url><loc>{{ site.url }}/publications/Certificate/QUATIC-2023.pdf</loc></url>
 </urlset>

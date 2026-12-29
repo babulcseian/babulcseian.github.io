@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://babulcseian.github.io/sitemap.xml

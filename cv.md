@@ -2,6 +2,8 @@
 permalink: /cv/
 layout: page
 title: "CV"
+seo_title: "CV of Md Babul Islam | Research Fellow, ICAR-CNR"
+description: "Download the CV of Md Babul Islam (PDF): education, research experience, publications and academic service in TinyML and applied deep learning."
 ---
 
 <div style="text-align:center;padding:2rem 0">
