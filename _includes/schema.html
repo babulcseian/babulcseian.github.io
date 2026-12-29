@@ -1,0 +1,85 @@
+{%- comment -%}
+  Facts about you and your papers in the form search engines read (schema.org).
+  Visitors do not see this. Papers come from _data/publications.csv by themselves.
+{%- endcomment -%}
+{%- if page.url == "/" or page.url == "/index.html" -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{ site.url }}/#website",
+      "url": "{{ site.url }}/",
+      "name": {{ site.title | jsonify }},
+      "inLanguage": "en",
+      "publisher": {"@id": "{{ site.url }}/#person"}
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "{{ site.url }}/#page",
+      "url": "{{ site.url }}/",
+      "name": {{ page.seo_title | jsonify }},
+      "isPartOf": {"@id": "{{ site.url }}/#website"},
+      "mainEntity": {"@id": "{{ site.url }}/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "{{ site.url }}/#person",
+      "name": "Md Babul Islam",
+      "url": "{{ site.url }}/",
+      "image": "{{ site.url }}/assets/img/Babul.jpg",
+      "description": {{ page.description | jsonify }},
+      "jobTitle": "Research Fellow",
+      "worksFor": {"@type": "ResearchOrganization", "name": "ICAR-CNR, Institute for High Performance Computing and Networking", "url": "https://www.icar.cnr.it/"},
+      "workLocation": {"@type": "Place", "name": "Rende, Cosenza, Italy"},
+      "alumniOf": [
+        {"@type": "CollegeOrUniversity", "name": "University of Calabria", "url": "https://www.unical.it/"},
+        {"@type": "CollegeOrUniversity", "name": "Huzhou University"},
+        {"@type": "CollegeOrUniversity", "name": "City University, Bangladesh"}
+      ],
+      "knowsAbout": ["TinyML", "Edge AI", "Applied deep learning", "Tiny federated learning", "Time-series forecasting", "Digital twins", "Smart buildings", "Smart agriculture"],
+      "sameAs": [
+        "https://scholar.google.com/citations?user=Zaf5EhQAAAAJ",
+        "https://www.researchgate.net/profile/Md-Islam-610",
+        "https://orcid.org/0000-0003-1054-3036",
+        "https://www.linkedin.com/in/babulcseian/",
+        "https://github.com/babulcseian",
+        "https://www.webofscience.com/wos/author/record/AFA-6874-2022",
+        "https://www.icar.cnr.it/en/persone/islam/",
+        "https://dottorato.dimes.unical.it/students/md-babul-islam"
+      ]
+    }
+  ]
+}
+</script>
+{%- elsif page.url == "/publications/" -%}
+{%- assign done = site.data.publications | where_exp: "p", "p.status == nil" -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "url": "{{ seo_url }}",
+  "name": {{ seo_title | jsonify }},
+  "about": {"@type": "Person", "@id": "{{ site.url }}/#person", "name": "Md Babul Islam", "url": "{{ site.url }}/"},
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": {{ done | size }},
+    "itemListElement": [
+      {%- for p in done %}
+      {%- assign names = p.authors | split: "|" %}
+      {"@type": "ListItem", "position": {{ forloop.index }}, "item": {
+        "@type": "{% case p.type %}{% when 'thesis' %}Thesis{% when 'book' %}Chapter{% else %}ScholarlyArticle{% endcase %}",
+        "name": {{ p.title | strip | jsonify }},
+        {%- assign link = p.doi | default: p.paper | default: "" | strip %}
+        {% if link contains "http" %}"url": {{ link | jsonify }},{% endif %}
+        "datePublished": "{{ p.year }}",
+        {% if p.venue %}"isPartOf": {"@type": "CreativeWork", "name": {{ p.venue | strip | jsonify }}},{% endif %}
+        "author": [{% for n in names %}{"@type": "Person", "name": {{ n | strip | jsonify }}}{% unless forloop.last %}, {% endunless %}{% endfor %}]
+      }}{% unless forloop.last %},{% endunless %}
+      {%- endfor %}
+    ]
+  }
+}
+</script>
+{%- endif -%}

@@ -3,16 +3,26 @@
   <meta name="google-site-verification" content="PR1vYF_Y-d6T4qwhD63BkjGGDQyXgI7hjPNSbUQnYP0"/>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta charset="utf-8">
-  <meta name="description" content="{{ page.description | default: site.description }}">
+  {%- comment -%} Search engines: write seo_title and description at the top of each page file (news.md, work.md ...). {%- endcomment -%}
+  {%- assign seo_title = page.seo_title -%}
+  {%- unless seo_title -%}{%- capture seo_title -%}{{ page.title }} | {{ site.title }}{%- endcapture -%}{%- endunless -%}
+  {%- assign seo_desc = page.description | default: site.description -%}
+  {%- assign seo_url = page.url | replace: "index.html", "" | prepend: site.url %}
+  <title>{{ seo_title | escape }}</title>
+  <meta name="description" content="{{ seo_desc | escape }}">
+  <link rel="canonical" href="{{ seo_url }}">
   <meta name="author" content="{{ site.title }}">
 
   <!-- Open Graph (for sharing links) -->
-  <meta property="og:title" content="{{ page.title | default: site.title }}">
-  <meta property="og:description" content="{{ site.description }}">
+  <meta property="og:title" content="{{ seo_title | escape }}">
+  <meta property="og:description" content="{{ seo_desc | escape }}">
   <meta property="og:image" content="{{ site.url }}/assets/img/Babul.jpg">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ seo_url }}">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta name="twitter:card" content="summary">
 
-  <title>{% if page.url == "/" %}{{ site.title }}{% else %}{{ page.title }} | {{ site.title }}{% endif %}</title>
+  {% include schema.html %}
 
   <!-- Favicon — generated from profile photo -->
   <link rel="icon" type="image/x-icon" href="{{ site.github.url }}/assets/favicon.ico">
